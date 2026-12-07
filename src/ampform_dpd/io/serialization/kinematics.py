@@ -61,6 +61,24 @@ def formulate_kinematic_map(  # ruff: ignore[too-many-locals]
     })
 
 
+def has_coordinate_metadata(
+    workspace: Workspace, distribution: str | None = None
+) -> bool:
+    """Whether a distribution defines an isobar mass and helicity-angle coordinate.
+
+    Distributions without this metadata are evaluated directly on the invariants, for
+    instance from the final-state four-momenta of a phase-space point.
+    """
+    distribution_name = _select_distribution(workspace, distribution)
+    definition = _find_distribution(workspace, distribution_name)
+    variables = definition.get("variables", ())
+    return any(
+        _is_node(_to_tuple(variable.get("node")))
+        for variable in variables  # ty: ignore[not-iterable]
+        if isinstance(variable, Mapping)
+    )
+
+
 def _select_distribution(workspace: Workspace, distribution: str | None) -> str:
     if distribution is not None:
         if distribution not in workspace.distributions:

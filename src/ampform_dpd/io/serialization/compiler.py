@@ -14,7 +14,10 @@ else:
     from typing_extensions import TypeIs
 
 from ampform_dpd.io.cached import lambdify
-from ampform_dpd.io.serialization.kinematics import formulate_kinematic_map
+from ampform_dpd.io.serialization.kinematics import (
+    formulate_kinematic_map,
+    has_coordinate_metadata,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -44,12 +47,12 @@ def compile_workspace(
     coordinates: Iterable[str] | None = None,
     parameter_overrides: Mapping[sp.Basic, Any] | None = None,
 ) -> CompiledWorkspace:
-    """Compile selected targets through TensorWaves.
+    r"""Compile selected targets through TensorWaves.
 
     The ``coordinates`` option selects two independent Mandelstam invariants for
-    distributions. By default, they are inferred from the serialized coordinate
-    metadata. ``parameter_overrides`` are applied without mutating the symbolic
-    workspace.
+    distributions. By default, they are inferred from the serialized coordinate metadata
+    or, if a distribution has none, are :math:`\sigma_1` and :math:`\sigma_2`.
+    ``parameter_overrides`` are applied without mutating the symbolic workspace.
     """
     _validate_backend(backend)
     selected_targets = _select_targets(workspace, targets)
@@ -57,10 +60,12 @@ def compile_workspace(
         target for target in selected_targets if target in workspace.distributions
     }
     symbolic_maps = {
-        name: formulate_kinematic_map(workspace, name) for name in distribution_names
+        name: formulate_kinematic_map(workspace, name)
+        for name in distribution_names
+        if has_coordinate_metadata(workspace, name)
     }
     selected_coordinates = {
-        name: _select_coordinates(workspace, name, symbolic_maps[name], coordinates)
+        name: _select_coordinates(workspace, name, symbolic_maps.get(name), coordinates)
         for name in distribution_names
     }
     compiled = {
@@ -74,8 +79,8 @@ def compile_workspace(
         for target in selected_targets
     }
     coordinate_maps = {
-        name: _compile_coordinate_map(workspace, name, symbolic_maps[name], backend)
-        for name in distribution_names
+        name: _compile_coordinate_map(workspace, name, symbolic_map, backend)
+        for name, symbolic_map in symbolic_maps.items()
     }
     return CompiledWorkspace(
         workspace=workspace,
@@ -167,13 +172,16 @@ def _prepare_distribution(
 def _select_coordinates(
     workspace: Workspace,
     distribution: str,
-    symbolic_map: Mapping[sp.Symbol, sp.Expr],
+    symbolic_map: Mapping[sp.Symbol, sp.Expr] | None,
     coordinates: Iterable[str] | None,
 ) -> tuple[str, str]:
     model = workspace.distributions[distribution]
     invariant_names = {str(symbol) for symbol in model.invariants}
     if coordinates is None:
-        dependent = str(next(iter(symbolic_map)))
+        if symbolic_map is None:
+            dependent = max(invariant_names)
+        else:
+            dependent = str(next(iter(symbolic_map)))
         selected = tuple(sorted(invariant_names - {dependent}))
         if _is_coordinate_pair(selected):
             return selected

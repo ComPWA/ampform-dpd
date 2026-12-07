@@ -23,7 +23,7 @@ from ampform_dpd.io.serialization.format import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable, Iterable, Mapping
 
     from ampform_dpd.io.serialization.format import (
         DecayChain,
@@ -115,7 +115,8 @@ def get_initial_state(
     distribution_def = get_distribution_def(model)
     decay_description = distribution_def["decay_description"]
     kinematics = decay_description["kinematics"]
-    return _to_particle(kinematics["initial_state"], to_latex)
+    masses = get_domain_masses(model)
+    return _to_particle(kinematics["initial_state"], masses, to_latex)
 
 
 def get_final_state(
@@ -125,23 +126,49 @@ def get_final_state(
     decay_description = distribution_def["decay_description"]
     kinematics = decay_description["kinematics"]
     final_state_def = kinematics["final_state"]
-    final_state = [_to_particle(p, to_latex) for p in final_state_def]
+    masses = get_domain_masses(model)
+    final_state = [_to_particle(p, masses, to_latex) for p in final_state_def]
     return {p.index: p for p in final_state}
 
 
+def get_domain_masses(model: ModelDefinition, /) -> dict[StateID, float]:
+    """Get the state masses from the phase-space domain, keyed by state index.
+
+    Returns an empty `dict` if the model has no phase-space domain, so that masses can
+    instead be taken from the (deprecated) ``mass`` entries in the kinematics.
+    """
+    domains = [d for d in model.get("domains", []) if d.get("type") == "phase_space"]
+    if not domains:
+        return {}
+    if len(domains) > 1:
+        names = ", ".join(repr(d.get("name")) for d in domains)
+        msg = f"Cannot choose between multiple phase-space domains: {names}"
+        raise ValueError(msg)
+    (domain,) = domains
+    states = [domain["initial_state"], *domain["final_state"]]
+    return {state["index"]: state["mass"] for state in states}
+
+
 def _to_particle(
-    definition: StateDefinition, to_latex: Callable[[str], str] | None = None
+    definition: StateDefinition,
+    masses: Mapping[StateID, float],
+    to_latex: Callable[[str], str] | None = None,
 ) -> State:
     if to_latex is None:
         to_latex = lambda x: x  # ruff: ignore[lambda-assignment]
+    index = definition["index"]
+    mass = masses.get(index, definition.get("mass"))
+    if mass is None:
+        msg = f"No phase-space domain defines a mass for state {index}"
+        raise ValueError(msg)
     return State(
         name=definition["name"],
         latex=to_latex(definition["name"]),
-        mass=definition["mass"],
+        mass=mass,
         width=0,
         spin=sp.Rational(definition["spin"]),
         parity=None,
-        index=definition["index"],
+        index=index,
     )
 
 

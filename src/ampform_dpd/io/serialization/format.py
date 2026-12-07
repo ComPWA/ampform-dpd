@@ -104,6 +104,37 @@ class StateDefinition(TypedDict):
     name: str
     spin: str
     mass: float
+    """Deprecated: masses are given by the `PhaseSpaceDomain`."""
+
+
+class PhaseSpaceDomain(TypedDict):
+    name: Required[str]
+    type: Required[Literal["phase_space"]]
+    initial_state: Required[DomainState]
+    final_state: Required[list[DomainState]]
+
+
+class DomainState(TypedDict):
+    index: StateID
+    mass: float
+
+
+class PhaseSpacePoint(TypedDict):
+    name: Required[str]
+    domain: Required[str]
+    final_state: Required[list[FinalStateMomentum]]
+
+
+class FinalStateMomentum(TypedDict):
+    index: FinalStateID
+    p: FourVector
+
+
+class FourVector(TypedDict):
+    E: float
+    px: float
+    py: float
+    pz: float
 
 
 class FunctionDefinition(TypedDict):
