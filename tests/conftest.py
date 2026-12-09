@@ -53,7 +53,7 @@ def b2rhorhopi_reaction() -> ReactionInfo:
     """Two **identical particles that carry spin**, recoiling against a spinless one.
 
     The exchanged rho(770) mesons have spin 1, so the exchange permutes non-trivial
-    helicities and the alignment Wigner-d functions of states 1 and 2 do not collapse to 1.
+    helicities and the alignment Wigner-d functions of states 1 and 2 are not trivial.
     """
     reaction = qrules.generate_transitions(
         initial_state="B+",

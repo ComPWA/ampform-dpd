@@ -126,6 +126,7 @@ class DalitzPlotDecompositionBuilder:
 
             use_coefficients: Whether to use a single complex coefficient per decay
                 chain, instead of separate coefficients for each helicity coupling.
+
             symmetrize: Whether to impose Bose-Einstein (or Fermi-Dirac) symmetry on the
                 couplings of decay chains that are related by an exchange of identical
                 final-state particles. See
