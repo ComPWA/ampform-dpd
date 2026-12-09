@@ -25,6 +25,7 @@
     "*particle*.*ml",
     ".editorconfig",
     ".envrc",
+    ".gitattributes",
     ".github/dependabot.yml",
     ".gitignore",
     ".pre-commit-config.yaml",
@@ -143,7 +144,9 @@
   "overrides": [
     {
       "filename": "tests/io_serialization/compass.json",
-      "words": ["rhopi"]
+      "words": [
+        "rhopi"
+      ]
     }
   ],
   "language": "en-US",
