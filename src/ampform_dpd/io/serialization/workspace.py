@@ -87,7 +87,7 @@ def _load_definition(
     source: str | pathlib.Path | Mapping[str, Any],
 ) -> ModelDefinition:
     if isinstance(source, Mapping):
-        return dict(source)  # ty: ignore[invalid-return-type]
+        return dict(source)  # ty: ignore[invalid-explicit-return]
     with pathlib.Path(source).open() as stream:
         return json.load(stream)
 
@@ -106,7 +106,7 @@ def _select_distribution(
 ) -> ModelDefinition:
     selected = dict(definition)
     selected["distributions"] = [dict(distribution)]
-    return selected  # ty: ignore[invalid-return-type]
+    return selected  # ty: ignore[invalid-explicit-return]
 
 
 def _formulate_functions(
