@@ -71,8 +71,8 @@ def _compute_boost_chain(momenta: dict[str, np.ndarray], state_id: int) -> np.nd
 
     Follows the same rotation-boost sequence as
     :func:`ampform.kinematics.angles.compute_helicity_angles`: directly from the
-    center-of-momentum frame for the spectator of subsystem 2, or through the
-    isobar rest frame for its decay products.
+    center-of-momentum frame for the spectator of subsystem 2, or through the isobar
+    rest frame for its decay products.
     """
     if state_id == 2:
         return _helicity_transform(momenta["p2"])
