@@ -47,7 +47,6 @@ Source = "https://github.com/ComPWA/ampform-dpd"
 
 [project.optional-dependencies]
 numba = ["tensorwaves[numba]"]
-tf = ["tensorwaves[tf]"]
 
 [dependency-groups]
 dev = [
@@ -114,7 +113,7 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [tool.compwa.policy]
-dev-python-version = "3.13"  # TensorFlow provides no wheels for Python 3.14 yet
+dev-python-version = "3.14"
 repo-name = "ampform-dpd"
 repo-title = "AmpForm-DPD"
 
@@ -555,7 +554,7 @@ key-empty = "off"
 
 [[tool.tombi.schemas]]
 root = "tool.compwa.policy"
-path = "https://raw.githubusercontent.com/ComPWA/policy/0.10.7/compwa-policy.schema.json"
+path = "https://raw.githubusercontent.com/ComPWA/policy/0.10.10/compwa-policy.schema.json"
 include = ["pyproject.toml"]
 
 [[tool.ty.overrides]]
@@ -580,7 +579,7 @@ include = [
 [tool.ty.overrides.rules]
 invalid-argument-type = "ignore"
 invalid-assignment = "ignore"
-invalid-return-type = "ignore"
+invalid-explicit-return = "ignore"
 missing-attribute = "ignore"
 unknown-argument = "ignore"
 unsupported-operator = "ignore"

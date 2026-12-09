@@ -230,7 +230,7 @@ def _get_decay_product_helicities(
             helicities = _get_helicities(vertex)
             return tuple(
                 (i, sp.Rational(λ)) for i, λ in zip(node, helicities, strict=True)
-            )  # ty: ignore[invalid-return-type]
+            )  # ty: ignore[invalid-explicit-return]
     msg = "Could not fine a helicity for any resonance node"
     raise ValueError(msg)
 
@@ -414,7 +414,7 @@ def _get_child_spins(
             spins.append(__get_propagator_spin(chain_definition))
         else:
             spins.append(final_state[node_item].spin)
-    return tuple(spins)  # ty: ignore[invalid-return-type]
+    return tuple(spins)  # ty: ignore[invalid-explicit-return]
 
 
 def __get_propagator_spin(chain_definition: DecayChain) -> sp.Rational:

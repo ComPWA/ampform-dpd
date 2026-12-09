@@ -219,7 +219,7 @@ class BreitWigner(sp.Expr):
     def energy_dependent_width(self) -> sp.Expr:
         s, m0, Γ0, m1, m2, L, d = self.args
         if L == 0 and m1 == 0 and m2 == 0:
-            return Γ0  # ty: ignore[invalid-return-type]
+            return Γ0  # ty: ignore[invalid-explicit-return]
         return EnergyDependentWidth(s, m0, Γ0, m1, m2, L, d, self.phsp_factor)  # ty: ignore[invalid-argument-type]
 
     def _latex_repr_(self, printer: LatexPrinter, *args) -> str:
