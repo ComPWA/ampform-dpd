@@ -113,7 +113,7 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [tool.compwa.policy]
-dev-python-version = "3.13"
+dev-python-version = "3.14"
 repo-name = "ampform-dpd"
 repo-title = "AmpForm-DPD"
 
