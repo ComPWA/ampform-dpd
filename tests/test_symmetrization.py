@@ -88,11 +88,11 @@ def _get_exchange(decay: ThreeBodyDecay) -> dict[int, int]:
 
 
 def _max_asymmetry(func, decay: ThreeBodyDecay, grid: np.ndarray) -> float:
-    """Largest relative deviation of the intensity under the particle exchange.
+    r"""Largest relative deviation of the intensity under the particle exchange.
 
     The exchange permutes the final-state IDs and therefore the Mandelstam variables, so
-    the check is :math:`I(\\sigma_k) = I(\\sigma_{\tau(k)})` on the constraint surface
-    :math:`\\sum_k \\sigma_k = m_0^2 + \\sum_k m_k^2`.
+    the check is :math:`I(\sigma_k) = I(\sigma_{ au(k)})` on the constraint surface
+    :math:`\sum_k \sigma_k = m_0^2 + \sum_k m_k^2`.
     """
     exchange = _get_exchange(decay)
     mandelstam_sum = sum(state.mass**2 for state in decay.states.values())
@@ -234,7 +234,7 @@ def describe_symmetrize_identical_particles():
         model = builder.formulate(cleanup_summations=True, symmetrize=False)
         substitutions = relate_exchange_couplings(model)
         negated = {
-            str(target.args[1].indices[0])  # ty: ignore[unresolved-attribute]
+            str(target.args[1].indices[0])  # ty: ignore[missing-attribute]
             for source, target in substitutions.items()
             if target.could_extract_minus_sign() and "production" in str(source.base)
         }
@@ -297,7 +297,8 @@ def describe_bose_symmetry():
         """Identical particles that carry spin.
 
         The rho(770) mesons have spin 1, so the exchange permutes non-trivial helicities
-        and the alignment Wigner-d functions of the exchanged states are not the identity.
+        and the alignment Wigner-d functions of the exchanged states are not the
+        identity.
         """
         decay = to_three_body_decay(b2rhorhopi_reaction.transitions, min_ls=True)
         assert {s.spin for s in decay.final_state.values()} == {0, 1}
@@ -386,9 +387,9 @@ def describe_parameter_bookkeeping():
     ):
         """Every coupling in the amplitudes has to survive as a parameter.
 
-        A tie that maps a coupling onto a symbol its partner chain does not use leaves the
-        expression referring to an undeclared parameter, which is how a silently broken
-        symmetrization shows up.
+        A tie that maps a coupling onto a symbol its partner chain does not use leaves
+        the expression referring to an undeclared parameter, which is how a silently
+        broken symmetrization shows up.
         """
         reactions = [d2pipipi_canonical_reaction, xib2pkk_canonical_reaction]
         for reaction in reactions:
