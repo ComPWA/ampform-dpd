@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+# cspell:ignore setrecursionlimit
 import importlib.util
 import sys
+from contextlib import contextmanager
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
@@ -20,7 +22,7 @@ from ampform_dpd.io.serialization.kinematics import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Generator, Iterable, Mapping
 
     from tensorwaves.interface import Function
 
@@ -135,7 +137,26 @@ def _compile_target(
         expression = _prepare_distribution(
             workspace.distributions[target], coordinates, parameter_overrides
         )
-    return lambdify(expression, backend=backend)
+    with _deep_compilation():
+        return lambdify(expression, backend=backend)
+
+
+@contextmanager
+def _deep_compilation() -> Generator[None]:
+    """Temporarily raise the recursion limit for compiling deeply nested code.
+
+    Before Python 3.12, the bytecode compiler derives its depth limit from the recursion
+    limit, so large serialized models raise a `RecursionError` during lambdification.
+    """
+    if sys.version_info >= (3, 12):
+        yield
+        return
+    old_limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(max(old_limit, 3_000))
+    try:
+        yield
+    finally:
+        sys.setrecursionlimit(old_limit)
 
 
 def _prepare_function(

@@ -104,7 +104,7 @@ class StateDefinition(TypedDict):
     name: str
     spin: str
     mass: float
-    """Deprecated: masses are given by the `PhaseSpaceDomain`."""
+    """Deprecated, because masses are given by the `PhaseSpaceDomain`."""
 
 
 class PhaseSpaceDomain(TypedDict):
