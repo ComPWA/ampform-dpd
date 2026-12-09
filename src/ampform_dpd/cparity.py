@@ -5,8 +5,10 @@ interaction relates each decay chain to the chain of its charge-conjugate resona
 two chains are then **one** model component with a single set of couplings and a fixed
 relative sign :math:`s`,
 
-.. math:: \mathcal{H}\left[\bar R, \dots\right] = s \, \mathcal{H}\left[R, \dots\right],
+.. math::
     :label: conjugate-coupling-relation
+
+    \mathcal{H}\left[\bar R, \dots\right] = s \, \mathcal{H}\left[R, \dots\right],
 
 with :math:`s=\pm1` determined by the quantum numbers of the decay alone. This module
 derives that sign for an **arbitrary** three-body decay (see
@@ -15,73 +17,80 @@ derives that sign for an **arbitrary** three-body decay (see
 
 The sign is the product of exactly four kinds of factors,
 
-.. math:: s
+.. math::
+    :label: conjugate-coupling-sign
+
+    s
     = \underbrace{C_0}_\text{initial state}
     \; \underbrace{\prod_a C_a}_\text{self-conjugate final states}
     \; \underbrace{(-1)^{2s_a}}_\text{statistics}
     \; \underbrace{\prod_v \eta_v}_\text{re-ordered vertices},
-    :label: conjugate-coupling-sign
 
 where :math:`C_0` is the C-parity of the decaying particle, the first product runs over
 the final-state particles that charge conjugation leaves in place, and the last product
 runs over the isobar vertices whose two children are written in a different order than
 the order in which charge conjugation delivers them.
 
-The statistics factor is the sign of the transposition that charge conjugation induces on
-the final state: :math:`s_a` is the spin of the particle-antiparticle pair it
-interchanges, so the factor is :math:`-1` for a pair of fermions and :math:`+1` otherwise
-(a final state that charge conjugation leaves in place has no transposition at all).
-Conjugating the state interchanges the creation operators of that pair, and writing them
-back in the order in which the amplitude defines its final state costs the sign of the
-interchange. This factor is easy to lose, because it is what remains of a
+The statistics factor is the sign of the transposition that charge conjugation induces
+on the final state: :math:`s_a` is the spin of the particle-antiparticle pair it
+interchanges, so the factor is :math:`-1` for a pair of fermions and :math:`+1`
+otherwise (a final state that charge conjugation leaves in place has no transposition at
+all). Conjugating the state interchanges the creation operators of that pair, and
+writing them back in the order in which the amplitude defines its final state costs the
+sign of the interchange. This factor is easy to lose, because it is what remains of a
 particle-antiparticle pair after its conventional phases have cancelled: it is the
-difference between :math:`C\left(f\bar f\right) = (-1)^{L+S}` and the bare exchange phase
-:math:`\eta^\text{LS} = -(-1)^{L+S}` of the same pair. It is the same factor that
+difference between :math:`C\left(f\bar f\right) = (-1)^{L+S}` and the bare exchange
+phase :math:`\eta^\text{LS} = -(-1)^{L+S}` of the same pair. It is the same factor that
 Bose-Einstein symmetrization applies to an exchange of *identical* particles.
 
-In the cyclic pair ordering of the
-`DPD paper <https://doi.org/10.1103/PhysRevD.101.034033>`_ (Eq. 7), the production vertex
-:math:`0 \to R\,k` always matches, and the decay vertex :math:`R \to i\,j` is re-ordered
-whenever charge conjugation acts non-trivially on :math:`i` or :math:`j`. Its exchange
-phase depends on the basis in which the couplings are defined,
+In the cyclic pair ordering of the `DPD paper
+<https://doi.org/10.1103/PhysRevD.101.034033>`_ (Eq. 7), the production vertex :math:`0
+\to R\,k` always matches, and the decay vertex :math:`R \to i\,j` is re-ordered whenever
+charge conjugation acts non-trivially on :math:`i` or :math:`j`. Its exchange phase
+depends on the basis in which the couplings are defined,
 
 .. math::
-    \eta^\text{LS} = (-1)^{l+s_i+s_j-S} \, , \qquad
-    \eta^\text{helicity} = (-1)^{J_R-s_i-s_j} \, ,
     :label: exchange-phase
 
-with :math:`(l, S)` the LS coupling of :math:`R \to i\,j` and :math:`J_R` the spin of the
-resonance. The two bases give different signs (:math:`\eta^\text{LS}` is
-:math:`l`-dependent, :math:`\eta^\text{helicity}` is not), so a sign derived in one basis
-must never be applied to the couplings of the other.
+    \eta^\text{LS} = (-1)^{l+s_i+s_j-S} \, , \qquad
+    \eta^\text{helicity} = (-1)^{J_R-s_i-s_j} \, ,
+
+with :math:`(l, S)` the LS coupling of :math:`R \to i\,j` and :math:`J_R` the spin of
+the resonance. The two bases give different signs (:math:`\eta^\text{LS}` is
+:math:`l`-dependent, :math:`\eta^\text{helicity}` is not), so a sign derived in one
+basis must never be applied to the couplings of the other.
 
 For :math:`J/\psi \to p\bar p\eta`, Equation :eq:`conjugate-coupling-sign` collapses to
 :math:`s = -C_\psi C_\eta (-1)^l = -P_{N^*}`, that is, :math:`+1` for the
 :math:`\tfrac12^-` states and :math:`-1` for the :math:`\tfrac12^+` states. The leading
 minus sign is the statistics factor of the :math:`p\bar p` pair.
 
-.. warning:: Equation :eq:`conjugate-coupling-sign` relates the couplings as they are
-    defined on two-particle states in the pair ordering of the DPD paper. An
-    implementation stacks further conventions on top of that (the :math:`(-1)^{j_2-m_2}`
-    phases of Eq. (8), the angle conventions, and the alignment rotations), each of which
-    can contribute a further fixed phase that hand algebra does not see. Cross-check the
-    sign against the amplitudes themselves before using it in a fit.
+.. warning::
 
-    Mirror symmetry of the Dalitz plot is only a partial check. For a model that consists
-    of a conjugate **pair** alone, both signs give a mirror-symmetric intensity: they are
-    the :math:`C=-1` and :math:`C=+1` eigenstates of the tie, and an overall factor
-    :math:`s` drops out of the modulus. As soon as the model also contains a chain that
-    charge conjugation maps onto *itself*, that chain interferes with the pair and the
-    mirror symmetry does become sensitive to :math:`s`; see the
+    Equation :eq:`conjugate-coupling-sign` relates the couplings as they are defined on
+    two-particle states in the pair ordering of the DPD paper. An implementation stacks
+    further conventions on top of that (the :math:`(-1)^{j_2-m_2}` phases of Eq. (8),
+    the angle conventions, and the alignment rotations), each of which can contribute a
+    further fixed phase that hand algebra does not see. Cross-check the sign against the
+    amplitudes themselves before using it in a fit.
+
+    Mirror symmetry of the Dalitz plot is only a partial check. For a model that
+    consists of a conjugate **pair** alone, both signs give a mirror-symmetric
+    intensity: they are the :math:`C=-1` and :math:`C=+1` eigenstates of the tie, and an
+    overall factor :math:`s` drops out of the modulus. As soon as the model also
+    contains a chain that charge conjugation maps onto *itself*, that chain interferes
+    with the pair and the mirror symmetry does become sensitive to :math:`s`; see the
     :math:`J/\psi \to 3\pi` section of :doc:`/cparity`.
 
-.. warning:: In the :math:`LS` basis, `.DalitzPlotDecompositionBuilder` does not currently
-    write subsystem 2 in the pair ordering that Equation :eq:`conjugate-coupling-sign`
-    assumes (`ComPWA/ampform-dpd#202
-    <https://github.com/ComPWA/ampform-dpd/issues/202>`_), which gives that subsystem an
-    extra :math:`\eta^\text{LS}`. Until that is resolved, an :math:`LS` model whose
-    conjugate pair involves subsystem 2 is tied with the wrong **relative** sign between
-    waves of different :math:`l`. Helicity couplings are unaffected.
+.. warning::
+
+    In the :math:`LS` basis, `.DalitzPlotDecompositionBuilder` does not currently write
+    subsystem 2 in the pair ordering that Equation :eq:`conjugate-coupling-sign` assumes
+    (`ComPWA/ampform-dpd#202 <https://github.com/ComPWA/ampform-dpd/issues/202>`_),
+    which gives that subsystem an extra :math:`\eta^\text{LS}`. Until that is resolved,
+    an :math:`LS` model whose conjugate pair involves subsystem 2 is tied with the wrong
+    **relative** sign between waves of different :math:`l`. Helicity couplings are
+    unaffected.
 """
 
 from __future__ import annotations
@@ -120,15 +129,15 @@ def get_conjugate_state_map(
     decay: ThreeBodyDecay | ThreeBodyDecayChain,
     particle_db: ParticleCollection | None = None,
 ) -> dict[FinalStateID, FinalStateID]:
-    """Permutation of the final-state IDs that is induced by charge conjugation.
+    r"""Permutation of the final-state IDs that is induced by charge conjugation.
 
-    Charge conjugation constrains a single amplitude only if it maps the final state onto
-    itself as a **set**. If it does, it permutes the final-state IDs and that permutation
-    is what all further bookkeeping follows from. Since charge conjugation is an
-    involution, the permutation of a three-body final state is either the identity (all
-    final-state particles are self-conjugate) or a single transposition. For
-    :math:`J/\\psi \\to \\eta\\, p\\, \\bar p`, with the :math:`\\eta` as state 1, it is
-    :code:`{1: 1, 2: 3, 3: 2}`.
+    Charge conjugation constrains a single amplitude only if it maps the final state
+    onto itself as a **set**. If it does, it permutes the final-state IDs and that
+    permutation is what all further bookkeeping follows from. Since charge conjugation
+    is an involution, the permutation of a three-body final state is either the identity
+    (all final-state particles are self-conjugate) or a single transposition. For
+    :math:`J/\psi \to \eta\, p\, \bar p`, with the :math:`\eta` as state 1, it is ``{1:
+    1, 2: 3, 3: 2}``.
 
     A decay whose final state charge conjugation maps onto a *different* final state is
     not constrained at all and raises a `ValueError`.
@@ -195,20 +204,20 @@ def get_conjugate_coupling_sign(
     Computes :math:`s` in Equation :eq:`conjugate-coupling-relation` from Equation
     :eq:`conjugate-coupling-sign` for an arbitrary three-body decay. The sign is the
     same for both chains of a conjugate pair, so it does not matter which of the two is
-    passed as :code:`chain`.
-
-    Args:
-        chain: The decay chain for which to compute the sign.
-        basis: The basis in which the coupling of the **decay** vertex is defined. This
-            selects the exchange phase of Equation :eq:`exchange-phase` and generally
-            changes the sign.
-        particle_db: Particle database from which the C-parities and the antiparticles
-            are read. Defaults to :func:`~ampform_dpd.adapter.qrules.load_particles`.
+    passed as ``chain``.
 
     If the chain is mapped onto itself by charge conjugation (its resonance is
     self-conjugate), the relation becomes a **selection rule** instead: the couplings of
     that chain have to vanish if the sign is :math:`-1`. See
     :func:`get_c_forbidden_chains`.
+
+    :param chain: The decay chain for which to compute the sign.
+    :param basis: The basis in which the coupling of the **decay** vertex is defined.
+        This selects the exchange phase of Equation :eq:`exchange-phase` and generally
+        changes the sign.
+    :param particle_db: Particle database from which the C-parities and the
+        antiparticles are read. Defaults to
+        :func:`~ampform_dpd.adapter.qrules.load_particles`.
     """
     particle_db = _get_particle_db(particle_db)
     state_map = get_conjugate_state_map(chain, particle_db)
@@ -233,8 +242,8 @@ def get_statistics_sign(state: State) -> int:
 
     This is the statistics factor :math:`(-1)^{2s_a}` of Equation
     :eq:`conjugate-coupling-sign`: :math:`-1` for fermions (Fermi-Dirac) and :math:`+1`
-    for bosons (Bose-Einstein). A particle and its charge conjugate have the same spin, so
-    it does not matter which of the two is passed.
+    for bosons (Bose-Einstein). A particle and its charge conjugate have the same spin,
+    so it does not matter which of the two is passed.
     """
     return -1 if int(2 * state.spin) % 2 else 1
 
@@ -323,16 +332,17 @@ def get_c_forbidden_chains(
     A chain that charge conjugation maps onto itself is not tied to another chain.
     Equation :eq:`conjugate-coupling-relation` then relates its couplings to
     *themselves*. In the LS basis that is a selection rule, because each :math:`(l, S)`
-    coupling is mapped onto itself: the couplings have to vanish unless :math:`s=+1`. For
-    :math:`J/\psi\to p\bar p\eta`, this is the statement that a resonance :math:`X \to
-    p\bar p` recoiling against the :math:`\eta` needs :math:`C_X = C_\psi C_\eta = -1`.
+    coupling is mapped onto itself: the couplings have to vanish unless :math:`s=+1`.
+    For :math:`J/\psi\to p\bar p\eta`, this is the statement that a resonance :math:`X
+    \to p\bar p` recoiling against the :math:`\eta` needs :math:`C_X = C_\psi C_\eta =
+    -1`.
 
     In the helicity basis the decay vertex is re-ordered along with the map, so the
     relation reads :math:`\mathcal{H}_{\lambda_j\lambda_i} = s\,
     \mathcal{H}_{\lambda_i\lambda_j}`. That is a selection rule only if the decay node
-    has a single helicity combination, i.e. if both decay products are spinless (which is
-    the case for :math:`\rho^0 \to \pi^+\pi^-`). If they are not, **both** signs leave a
-    constraint that this function cannot express as a list of forbidden chains:
+    has a single helicity combination, i.e. if both decay products are spinless (which
+    is the case for :math:`\rho^0 \to \pi^+\pi^-`). If they are not, **both** signs
+    leave a constraint that this function cannot express as a list of forbidden chains:
     :math:`s=-1` forbids no more than the diagonal and makes the rest antisymmetric,
     while :math:`s=+1` is not vacuous either, but requires the couplings to be symmetric
     under index reversal. Such a chain is reported as a `UserWarning` for either sign
@@ -367,18 +377,18 @@ def relate_conjugate_couplings(
     model: AmplitudeModel,
     particle_db: ParticleCollection | None = None,
 ) -> dict[sp.Indexed, sp.Expr]:
-    """Substitutions that express conjugate couplings in terms of their partners.
+    r"""Substitutions that express conjugate couplings in terms of their partners.
 
     The returned mapping sends each coupling of the second chain of a conjugate pair
-    (see :func:`get_conjugate_chain_pairs`) onto :math:`\\pm` the corresponding coupling
+    (see :func:`get_conjugate_chain_pairs`) onto :math:`\pm` the corresponding coupling
     of the first chain.
 
     Only the product of the couplings along a chain is observable, so which of the two
     vertices carries the sign is a choice. It is put on the vertex that identifies the
-    decay chain uniquely: on the **production** coupling in the helicity basis, where the
-    sign depends on nothing but the spins, and on the **decay** coupling in the LS basis,
-    where it depends on :math:`(l, S)` and several LS combinations of one resonance can
-    share a production coupling.
+    decay chain uniquely: on the **production** coupling in the helicity basis, where
+    the sign depends on nothing but the spins, and on the **decay** coupling in the LS
+    basis, where it depends on :math:`(l, S)` and several LS combinations of one
+    resonance can share a production coupling.
 
     Use :func:`symmetrize_conjugate_couplings` to apply these substitutions to a model.
     """
@@ -412,9 +422,9 @@ def symmetrize_conjugate_couplings(
     model: AmplitudeModel,
     particle_db: ParticleCollection | None = None,
 ) -> AmplitudeModel:
-    """Tie the couplings of charge-conjugate decay chains within an `.AmplitudeModel`.
+    r"""Tie the couplings of charge-conjugate decay chains within an `.AmplitudeModel`.
 
-    Substitutes the couplings of each conjugate chain by :math:`\\pm` the couplings of
+    Substitutes the couplings of each conjugate chain by :math:`\pm` the couplings of
     its partner (see :func:`relate_conjugate_couplings`) and removes them from the
     parameter defaults, so that the two chains share one set of free parameters. Chains
     that are forbidden by the selection rule of :func:`get_c_forbidden_chains` are
@@ -621,9 +631,9 @@ def _swap_decay_indices(
     """Swap the two helicity indices of a decay node.
 
     Charge conjugation delivers the decay products of a chain in the order in which the
-    partner chain lists them the other way round (see :func:`get_exchange_phase`), so the
-    two helicity indices have to be swapped as well. LS couplings are unaffected, because
-    they do not refer to the individual decay products.
+    partner chain lists them the other way round (see :func:`get_exchange_phase`), so
+    the two helicity indices have to be swapped as well. LS couplings are unaffected,
+    because they do not refer to the individual decay products.
     """
     if not decay_basis:
         return indices

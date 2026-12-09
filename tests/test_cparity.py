@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+# cspell:ignore spinful
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -90,11 +91,11 @@ def _create_intensity_function(model, seed: int = 0):
 
 
 def _generate_phase_space(decay: ThreeBodyDecay, n_points: int = 5, seed: int = 0):
-    """Generate Mandelstam variables that lie **within** the Dalitz plot.
+    r"""Generate Mandelstam variables that lie **within** the Dalitz plot.
 
-    For a given :math:`\\sigma_3 = m^2(12)`, the boundaries of :math:`\\sigma_1 =
-    m^2(23)` follow from the energies and momenta of particles 2 and 3 in the rest frame
-    of the :math:`(12)` pair.
+    For a given :math:`\sigma_3 = m^2(12)`, the boundaries of :math:`\sigma_1 = m^2(23)`
+    follow from the energies and momenta of particles 2 and 3 in the rest frame of the
+    :math:`(12)` pair.
     """
     rng = np.random.default_rng(seed)
     m = [state.mass for _, state in sorted(decay.states.items())]
@@ -186,16 +187,21 @@ def describe_get_statistics_sign():
 
 def describe_get_c_forbidden_chains():
     def it_applies_the_selection_rule(jpsi2pipipi_decay: ThreeBodyDecay):
-        """:math:`X\\to\\pi^+\\pi^-` recoiling against a :math:`\\pi^0` needs
-        :math:`C_X = C_\\psi C_{\\pi^0} = -1`, which excludes the :math:`f_2(1270)` and
-        allows the :math:`\\rho^0`."""
+        r"""Exclude the :math:`f_2(1270)` and allow the :math:`\rho^0`.
+
+        :math:`X\to\pi^+\pi^-` recoiling against a :math:`\pi^0` needs :math:`C_X =
+        C_\psi C_{\pi^0} = -1`.
+        """
         forbidden = get_c_forbidden_chains(jpsi2pipipi_decay)
         assert [c.resonance.name for c in forbidden] == ["f(2)(1270)"]
 
     def it_agrees_with_qrules(jpsi2pipipi_reaction: ReactionInfo):
-        """QRules only generates the :math:`f_2(1270)` chain because the fixture allows
+        """Remove the forbidden chain by restricting to the strong interaction.
+
+        QRules only generates the :math:`f_2(1270)` chain because the fixture allows
         C-violating interactions; restricting to the strong interaction removes exactly
-        the chain that the selection rule forbids."""
+        the chain that the selection rule forbids.
+        """
         import qrules  # ruff: ignore[import-outside-top-level]
 
         strong_reaction = qrules.generate_transitions(
@@ -223,12 +229,13 @@ def describe_get_c_forbidden_chains():
     def it_applies_the_selection_rule_to_a_fermion_pair(
         jpsi2etappbar_isobar_decay: ThreeBodyDecay,
     ):
-        """:math:`X \\to p\\bar p` recoiling against the :math:`\\eta` needs
-        :math:`C_X = C_\\psi C_\\eta = -1`, which allows the :math:`\\omega` and forbids
-        the :math:`f_2(1270)`.
+        r"""Allow the :math:`\omega` and forbid the :math:`f_2(1270)`.
+
+        :math:`X \to p\bar p` recoiling against the :math:`\eta` needs :math:`C_X =
+        C_\psi C_\eta = -1`.
 
         This is the statistics factor at work. Without it, the exchange phase of the
-        :math:`p\\bar p` pair is :math:`-C_X` instead of :math:`C_X` and the rule comes
+        :math:`p\bar p` pair is :math:`-C_X` instead of :math:`C_X` and the rule comes
         out inverted, which no all-boson channel can reveal.
         """
         forbidden = get_c_forbidden_chains(jpsi2etappbar_isobar_decay)
@@ -237,7 +244,9 @@ def describe_get_c_forbidden_chains():
     def it_warns_for_both_signs_in_the_helicity_basis(
         jpsi2etappbar_isobar_decay: ThreeBodyDecay,
     ):
-        """:math:`X \\to p\\bar p` has spinful decay products, so in the helicity basis
+        r"""Report both signs for spinful decay products in the helicity basis.
+
+        :math:`X \to p\bar p` has spinful decay products, so in the helicity basis
         neither sign reduces to a selection rule: :math:`s=-1` forbids no more than the
         diagonal, and :math:`s=+1` is not vacuous either, but requires the couplings to
         be symmetric under index reversal. Both have to be reported, so that a model is
@@ -256,9 +265,12 @@ def describe_get_c_forbidden_chains():
     def it_agrees_with_qrules_for_a_fermion_pair(
         jpsi2etappbar_isobar_strong_reaction: ReactionInfo,
     ):
-        """QRules only generated the :math:`f_2(1270)` chain above because the fixture
+        """Remove the forbidden chain by restricting to the strong interaction.
+
+        QRules only generated the :math:`f_2(1270)` chain above because the fixture
         allows C-violating interactions; restricting to the strong interaction removes
-        exactly the chain that the selection rule forbids."""
+        exactly the chain that the selection rule forbids.
+        """
         transitions = normalize_state_ids(
             jpsi2etappbar_isobar_strong_reaction.transitions
         )
@@ -298,9 +310,10 @@ def describe_get_conjugate_coupling_sign():
     def it_reduces_to_the_resonance_parity_in_the_ls_basis(
         jpsi2etappbar_decay: ThreeBodyDecay,
     ):
-        """For :math:`J/\\psi\\to p\\bar p\\eta`, the LS sign reduces to
-        :math:`-P_{N^*}`, the minus sign being the statistics factor of the
-        :math:`p\\bar p` pair."""
+        r"""Reduce the LS sign to :math:`-P_{N^*}` for :math:`J/\psi\to p\bar p\eta`.
+
+        The minus sign is the statistics factor of the :math:`p\bar p` pair.
+        """
         assert _signs(jpsi2etappbar_decay, "LS") == {
             "N(1535)+": +1,  # 1/2^-
             "N(1710)+": -1,  # 1/2^+
@@ -313,7 +326,7 @@ def describe_get_conjugate_coupling_sign():
     def it_differs_from_the_ls_sign_in_the_helicity_basis(
         jpsi2etappbar_decay: ThreeBodyDecay,
     ):
-        """:math:`s_\\text{hel} = (-1)^{J-1/2}` is the same for both :math:`J=1/2`."""
+        r""":math:`s_\text{hel} = (-1)^{J-1/2}` is the same for both :math:`J=1/2`."""
         assert _signs(jpsi2etappbar_decay, "helicity") == {
             "N(1535)+": +1,
             "N(1710)+": +1,
@@ -328,7 +341,7 @@ def describe_get_conjugate_coupling_sign():
                 assert get_conjugate_coupling_sign(conjugate_chain, basis) == sign
 
     def it_is_positive_for_the_rho_pair(jpsi2pipipi_decay: ThreeBodyDecay):
-        """Cross-check: isospin gives the same :math:`+1` for the :math:`\\rho^\\pm`."""
+        r"""Cross-check: isospin gives the same :math:`+1` for the :math:`\rho^\pm`."""
         assert _signs(jpsi2pipipi_decay, "LS") == {"rho(770)+": +1}
         assert _signs(jpsi2pipipi_decay, "helicity") == {"rho(770)+": +1}
 
@@ -531,9 +544,11 @@ def describe_symmetrize_conjugate_couplings():
     def it_warns_about_an_unconstrained_self_mapped_chain(
         jpsi2etappbar_isobar_strong_reaction: ReactionInfo,
     ):
-        """The :math:`\\omega \\to p\\bar p` chain has :math:`s=+1`, which is vacuous in
-        the LS basis but not in the helicity basis, where it requires the decay couplings
-        to be symmetric under index reversal. The returned model is therefore not
+        r"""Warn that the :math:`\omega` chain is not C-symmetric in the helicity basis.
+
+        The :math:`\omega \to p\bar p` chain has :math:`s=+1`, which is vacuous in the
+        LS basis but not in the helicity basis, where it requires the decay couplings to
+        be symmetric under index reversal. The returned model is therefore not
         C-symmetric, and it used to say so for :math:`s=-1` only.
         """
         transitions = normalize_state_ids(
@@ -551,8 +566,10 @@ def describe_symmetrize_conjugate_couplings():
     def it_imposes_the_same_chain_in_the_ls_basis(
         jpsi2etappbar_isobar_strong_reaction: ReactionInfo,
     ):
-        """Control: with LS couplings on the decay node, :math:`s=+1` really is vacuous
-        and the very same chain comes out C-symmetric without any constraint."""
+        """Control: :math:`s=+1` is vacuous with LS couplings on the decay node.
+
+        The very same chain then comes out C-symmetric without any constraint.
+        """
         transitions = normalize_state_ids(
             jpsi2etappbar_isobar_strong_reaction.transitions
         )

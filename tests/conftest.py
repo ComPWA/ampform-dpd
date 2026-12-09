@@ -29,9 +29,11 @@ def a2pipipi_reaction() -> ReactionInfo:
 
 @pytest.fixture(scope="session")
 def jpsi2etappbar_reaction() -> ReactionInfo:
-    r""":math:`J/\psi \to \eta\, p\, \bar p` with a :math:`\tfrac12^-` and a
-    :math:`\tfrac12^+` resonance, so that charge conjugation ties the two :math:`N^*`
-    subsystems with opposite signs."""
+    r""":math:`J/\psi \to \eta\, p\, \bar p` with two :math:`N^*` resonances.
+
+    One resonance is :math:`\tfrac12^-` and the other :math:`\tfrac12^+`, so that charge
+    conjugation ties the two :math:`N^*` subsystems with opposite signs.
+    """
     return qrules.generate_transitions(
         initial_state="J/psi(1S)",
         final_state=["eta", "p", "p~"],
@@ -61,10 +63,10 @@ def jpsi2etappbar_nstar32_reaction() -> ReactionInfo:
 
 
 def _create_heavy_isobar_particle_db() -> qrules.particle.ParticleCollection:
-    """Move the :math:`X \to p\bar p` candidates above the :math:`p\bar p` threshold.
+    r"""Move the :math:`X \to p\bar p` candidates above the :math:`p\bar p` threshold.
 
     QRules does not generate a decay node that it considers kinematically closed, not
-    even with :code:`mass_conservation_factor=0`, and the PDG list has no C-odd neutral
+    even with ``mass_conservation_factor=0``, and the PDG list has no C-odd neutral
     meson above :math:`2m_p`. Their C-parities, which are what the selection rule is
     about, are untouched.
     """
