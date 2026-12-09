@@ -80,15 +80,13 @@ class DalitzPlotDecompositionBuilder:
     ) -> None:
         """Amplitude builder for the helicity formalism with Dalitz-plot decomposition.
 
-        Args:
-            decay: The `.ThreeBodyDecay` over which to formulate the amplitude model.
-            min_ls: Use helicity couplings instead of
-                :math:`LS`-couplings. If setting this boolean with a `tuple`, the first
-                element of the `tuple` defines whether to use helicity couplings on the
-                **production** `.IsobarNode` and the second configures the **decay**
-                `.IsobarNode`.
-            all_subsystems: Formulate the amplitude model for all allowed subsystems in
-                the decay, even if they do not exist in the `.ThreeBodyDecay` object.
+        :param decay: The `.ThreeBodyDecay` over which to formulate the amplitude model.
+        :param min_ls: Use helicity couplings instead of :math:`LS`-couplings. If
+            setting this boolean with a `tuple`, the first element of the `tuple`
+            defines whether to use helicity couplings on the **production**
+            `.IsobarNode` and the second configures the **decay** `.IsobarNode`.
+        :param all_subsystems: Formulate the amplitude model for all allowed subsystems
+            in the decay, even if they do not exist in the `.ThreeBodyDecay` object.
         """
         self.decay = decay
         self.dynamics_choices = DynamicsConfigurator(decay)
@@ -118,13 +116,16 @@ class DalitzPlotDecompositionBuilder:
         Args:
             reference_subsystem: The subsystem to use as reference for the alignment of
                 helicities. If `None`, the subsystem with the most resonances is chosen.
+
             cleanup_summations: Whether to remove helicity indices in the summations if
                 their corresponding state is spinless.
+
             polarized_final_states: IDs of final-state particles whose polarization is
                 measured through a subsequent decay. Each of these states gets an
                 additional Wigner-:math:`D` function that connects its helicity to the
                 helicity of its decay product, weighted by final-state decay couplings.
                 See :meth:`formulate_final_state_decay`.
+
             use_coefficients: Whether to use a single complex coefficient per decay
                 chain, instead of separate coefficients for each helicity coupling.
         """
@@ -147,10 +148,10 @@ class DalitzPlotDecompositionBuilder:
         else:
             subsystem_ids = sorted(_get_subsystem_ids(self.decay))
         for args in product(*allowed_helicities.values()):
-            for sub_system in subsystem_ids:
+            for subsystem_id in subsystem_ids:
                 chain_model = self.formulate_subsystem_amplitude(
-                    *args,  # ty: ignore[invalid-argument-type]
-                    sub_system,  # ty: ignore[too-many-positional-arguments]
+                    *args,
+                    subsystem_id,
                     use_coefficients=use_coefficients,
                 )
                 amplitude_definitions.update(chain_model.amplitudes)
@@ -324,10 +325,10 @@ class DalitzPlotDecompositionBuilder:
     ) -> tuple[PoolSum, sp.Symbol]:
         r"""Attach the decay of a polarized final-state particle to an amplitude.
 
-        The polarization of final-state particle :math:`k` can be tracked through
-        its subsequent decay by attaching a Wigner-:math:`D` function that connects
-        the helicity :math:`\lambda_k` of the particle to the helicity
-        :math:`\mu_k` of its decay product:
+        The polarization of final-state particle :math:`k` can be tracked through its
+        subsequent decay by attaching a Wigner-:math:`D` function that connects the
+        helicity :math:`\lambda_k` of the particle to the helicity :math:`\mu_k` of its
+        decay product:
 
         .. math::
 
@@ -335,20 +336,20 @@ class DalitzPlotDecompositionBuilder:
                 D^{j_k*}_{\lambda_k,\mu_k}\left(\phi_k, \theta_k, 0\right)
                 \mathcal{H}^\mathrm{fs}_{\mu_k}\,,
 
-        where :math:`(\phi_k, \theta_k)` describe the direction of the decay
-        product in the aligned rest frame of particle :math:`k` (see
+        where :math:`(\phi_k, \theta_k)` describe the direction of the decay product in
+        the aligned rest frame of particle :math:`k` (see
         `~ampform_dpd.polarization.create_final_state_decay_angles`). These angles
-        cannot be computed from the Mandelstam variables, since the decay product
-        lies outside the three-body decay plane; :meth:`formulate` therefore
-        provides their definitions in terms of four-momenta through
+        cannot be computed from the Mandelstam variables, since the decay product lies
+        outside the three-body decay plane; :meth:`formulate` therefore provides their
+        definitions in terms of four-momenta through
         `~ampform_dpd.polarization.formulate_final_state_decay_angles`. The helicity
-        :math:`\lambda_k` is summed *coherently*, while the new index
-        :math:`\mu_k`, which is returned along with the new amplitude, has to be
-        summed *incoherently* in the intensity. The final-state decay couplings
-        :math:`\mathcal{H}^\mathrm{fs}_{\mu_k}` default to :math:`1`, in
-        which case the intensity is insensitive to the polarization of particle
-        :math:`k` (unitarity of the Wigner-:math:`D` functions). For a weak decay
-        such as :math:`\Sigma^+ \to p\pi^0`, they can be fixed with
+        :math:`\lambda_k` is summed *coherently*, while the new index :math:`\mu_k`,
+        which is returned along with the new amplitude, has to be summed *incoherently*
+        in the intensity. The final-state decay couplings
+        :math:`\mathcal{H}^\mathrm{fs}_{\mu_k}` default to :math:`1`, in which case the
+        intensity is insensitive to the polarization of particle :math:`k` (unitarity of
+        the Wigner-:math:`D` functions). For a weak decay such as :math:`\Sigma^+ \to
+        p\pi^0`, they can be fixed with
         `~ampform_dpd.polarization.formulate_weak_decay_couplings`.
         """
         state = self.decay.final_state[state_id]
@@ -488,12 +489,12 @@ def _get_coupling_base(
 def _order_decay_products(isobar: DecayNode, first_id: FinalStateID) -> DecayNode:
     """Write the children of a decay node in the DPD cyclic pair ordering.
 
-    The Clebsch--Gordan factors of an isobar node depend on which of its two children is
+    The Clebsch–Gordan factors of an isobar node depend on which of its two children is
     listed first, and so does the isobar Wigner-:math:`d` function. The latter is
     constructed from `.get_decay_product_ids`, which follows the cyclic pair ordering
     :math:`(23)1, (31)2, (12)3` of `the DPD paper
     <https://journals.aps.org/prd/abstract/10.1103/PhysRevD.101.034033>`_ (Eq. 7), so
-    the node has to be brought into that same ordering before its Clebsch--Gordan factors
+    the node has to be brought into that same ordering before its Clebsch–Gordan factors
     are formulated.
     """
     child1 = to_particle(isobar.child1)
@@ -537,7 +538,7 @@ def _formulate_clebsch_gordan_factors(
 
 @cache
 def _generate_amplitude_index_bases() -> dict[FinalStateID, sp.IndexedBase]:
-    return dict(enumerate(sp.symbols(R"A^(1:4)", cls=sp.IndexedBase), 1))  # ty: ignore[invalid-return-type]
+    return dict(enumerate(sp.symbols(R"A^(1:4)", cls=sp.IndexedBase), 1))  # ty: ignore[invalid-explicit-return]
 
 
 class _AlignmentWignerGenerator:
@@ -620,15 +621,15 @@ class DefinedExpression:
     subexpressions: dict[sp.Basic, sp.Expr] = field(factory=dict)
 
     @_binary_operation(operator.mul)
-    def __mul__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __mul__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
     @_binary_operation(operator.add)
-    def __add__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __add__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
     @_binary_operation(operator.sub)
-    def __sub__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __sub__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
     @_binary_operation(operator.truediv)
-    def __truediv__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __truediv__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
     @_binary_operation(operator.pow)
-    def __pow__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __pow__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
 
 
 DynamicsBuilder = Callable[[ThreeBodyDecayChain], DefinedExpression]
