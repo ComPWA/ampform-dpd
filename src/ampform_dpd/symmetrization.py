@@ -1,69 +1,83 @@
 r"""Bose-Einstein symmetrization for decays with identical final-state particles.
 
 If a three-body decay has two (or three) identical particles in its final state, the
-amplitude has to be symmetric under an exchange of those particles (antisymmetric if they
-are fermions). The exchange permutes the final-state IDs and therefore maps each decay
-chain onto the chain of the *same* resonance in another subsystem. The two chains are then
-**one** model component with a single set of couplings and a fixed relative sign :math:`s`,
+amplitude has to be symmetric under an exchange of those particles (antisymmetric if
+they are fermions). The exchange permutes the final-state IDs and therefore maps each
+decay chain onto the chain of the *same* resonance in another subsystem. The two chains
+are then **one** model component with a single set of couplings and a fixed relative
+sign :math:`s`,
 
-.. math:: \mathcal{H}\left[R,k',\dots\right] = s \, \mathcal{H}\left[R,k,\dots\right].
+.. math::
     :label: exchange-coupling-relation
+
+    \mathcal{H}\left[R,k',\dots\right] = s \, \mathcal{H}\left[R,k,\dots\right].
 
 The sign is the product of two factors,
 
-.. math:: s = \underbrace{(-1)^{2s_a}}_\text{statistics} \; \underbrace{\eta}_\text{re-ordered vertex} \, ,
+.. math::
     :label: exchange-coupling-sign
+
+    s = \underbrace{(-1)^{2s_a}}_\text{statistics} \; \underbrace{\eta}_\text{re-ordered vertex} \, ,
 
 where :math:`s_a` is the spin of the exchanged particles, so that the first factor is
 :math:`+1` for identical bosons (Bose-Einstein) and :math:`-1` for identical fermions
-(Fermi-Dirac). The second factor is the exchange phase of the **decay** vertex and appears
-whenever the exchange delivers the two decay products in a different order than the one in
-which the chain is written. In the cyclic pair ordering :math:`(23)1, (31)2, (12)3` of `the
-DPD paper <https://journals.aps.org/prd/abstract/10.1103/PhysRevD.101.034033>`_ (Eq. 7),
-that is almost always the case: for a final state :math:`1=a, 2=a, 3=b`, subsystem 1 writes
-the isobar as :math:`(ab)` and subsystem 2 writes it as :math:`(ba)`. The production vertex
+(Fermi-Dirac). The second factor is the exchange phase of the **decay** vertex and
+appears whenever the exchange delivers the two decay products in a different order than
+the one in which the chain is written. In the cyclic pair ordering :math:`(23)1, (31)2,
+(12)3` of `the DPD paper
+<https://journals.aps.org/prd/abstract/10.1103/PhysRevD.101.034033>`_ (Eq. 7), that is
+almost always the case: for a final state :math:`1=a, 2=a, 3=b`, subsystem 1 writes the
+isobar as :math:`(ab)` and subsystem 2 writes it as :math:`(ba)`. The production vertex
 :math:`0 \to R\,k` always matches, because the resonance is always listed first.
 
 The exchange phase depends on the basis in which the couplings are defined,
 
 .. math::
-    \eta^\text{LS} = (-1)^{l+s_i+s_j-S} \, , \qquad
-    \eta^\text{helicity} = (-1)^{J_R-s_i-s_j} \, ,
     :label: bose-exchange-phase
 
-with :math:`(l, S)` the LS coupling of :math:`R \to i\,j` and :math:`J_R` the spin of the
-resonance. For the textbook case of :math:`D^+ \to \pi^+\pi^+\pi^-`, where every particle is
-spinless, this collapses to :math:`s = (-1)^{J_R}`: the P-wave :math:`\rho(770)` enters the
-two subsystems with a **relative minus sign**, the S-wave :math:`f_0(980)` with a plus sign.
-Without it, :math:`\cos\theta_{31}(\sigma_1,\sigma_2) = -\cos\theta_{23}(\sigma_2,\sigma_1)`
-and :math:`P_J(-z) = (-1)^J P_J(z)` make the :math:`\rho(770)` come out antisymmetric.
+    \eta^\text{LS} = (-1)^{l+s_i+s_j-S} \, , \qquad
+    \eta^\text{helicity} = (-1)^{J_R-s_i-s_j} \, ,
 
-.. warning:: The criterion this module is validated against is the symmetry of the
-    **intensity**, :math:`I(\sigma_1,\sigma_2,\sigma_3) = I(\sigma_2,\sigma_1,\sigma_3)`,
-    which is the observable Dalitz-plot density. Equation :eq:`exchange-coupling-sign` fixes
-    the *relative* signs of the decay chains, which is what that criterion is sensitive to;
+with :math:`(l, S)` the LS coupling of :math:`R \to i\,j` and :math:`J_R` the spin of
+the resonance. For the textbook case of :math:`D^+ \to \pi^+\pi^+\pi^-`, where every
+particle is spinless, this collapses to :math:`s = (-1)^{J_R}`: the P-wave
+:math:`\rho(770)` enters the two subsystems with a **relative minus sign**, the S-wave
+:math:`f_0(980)` with a plus sign. Without it, :math:`\cos\theta_{31}(\sigma_1,\sigma_2)
+= -\cos\theta_{23}(\sigma_2,\sigma_1)` and :math:`P_J(-z) = (-1)^J P_J(z)` make the
+:math:`\rho(770)` come out antisymmetric.
+
+.. warning::
+
+    The criterion this module is validated against is the symmetry of the **intensity**,
+    :math:`I(\sigma_1,\sigma_2,\sigma_3) = I(\sigma_2,\sigma_1,\sigma_3)`, which is the
+    observable Dalitz-plot density. Equation :eq:`exchange-coupling-sign` fixes the
+    *relative* signs of the decay chains, which is what that criterion is sensitive to;
     an overall sign of the amplitude is not observable.
 
     It is tempting to check the **amplitude** instead, but a naive
     :math:`A_{\lambda_0\lambda_1\lambda_2\lambda_3}(\sigma_1,\sigma_2,\sigma_3) =
-    A_{\lambda_0\lambda_2\lambda_1\lambda_3}(\sigma_2,\sigma_1,\sigma_3)` does **not** hold
-    in the DPD conventions, even for a correct model. The exchange mirrors the decay plane,
-    so every alignment angle :math:`\zeta^i_{j(k)}` with :math:`j \neq k` flips sign, and
-    the alignment Wigner-:math:`d` functions pick up the corresponding index reversal. The
-    effect cancels in the intensity but not in a single helicity amplitude, and it is
-    invisible for a decay in which every particle is spinless.
+    A_{\lambda_0\lambda_2\lambda_1\lambda_3}(\sigma_2,\sigma_1,\sigma_3)` does **not**
+    hold in the DPD conventions, even for a correct model. The exchange mirrors the
+    decay plane, so every alignment angle :math:`\zeta^i_{j(k)}` with :math:`j \neq k`
+    flips sign, and the alignment Wigner-:math:`d` functions pick up the corresponding
+    index reversal. The effect cancels in the intensity but not in a single helicity
+    amplitude, and it is invisible for a decay in which every particle is spinless.
 
-.. warning:: The statistics factor :math:`(-1)^{2s_a}` is imposed from first principles and
-    is **not** validated by the intensity criterion above. It multiplies every tied chain by
-    the same sign, so flipping it turns the symmetric combination into the antisymmetric one
-    -- and both have a mirror-symmetric Dalitz plot. Only the exchange phase
-    :math:`\eta`, which varies from resonance to resonance, is pinned by that test. The
-    boson case (:math:`+1`) is exercised by the test suite; the fermion case is not, because
-    no three-body decay with two identical fermions in the final state is available to test
-    it against.
+.. warning::
 
-.. seealso:: :func:`~ampform_dpd.adapter.qrules.permute_equal_final_states`, which generates
-    the permuted decay chains in the first place -- :mod:`qrules` itself produces only one
+    The statistics factor :math:`(-1)^{2s_a}` is imposed from first principles and is
+    **not** validated by the intensity criterion above. It multiplies every tied chain
+    by the same sign, so flipping it turns the symmetric combination into the
+    antisymmetric one -- and both have a mirror-symmetric Dalitz plot. Only the exchange
+    phase :math:`\eta`, which varies from resonance to resonance, is pinned by that
+    test. The boson case (:math:`+1`) is exercised by the test suite; the fermion case
+    is not, because no three-body decay with two identical fermions in the final state
+    is available to test it against.
+
+.. seealso::
+
+    :func:`~ampform_dpd.adapter.qrules.permute_equal_final_states`, which generates the
+    permuted decay chains in the first place -- :mod:`qrules` itself produces only one
     of them.
 """
 
@@ -109,8 +123,8 @@ StateMap = Mapping[FinalStateID, FinalStateID]
 class ExchangeTie:
     """Two decay chains that an exchange of identical particles relates.
 
-    The :attr:`chain` is the one to be expressed in terms of the :attr:`reference`, as in
-    Equation :eq:`exchange-coupling-relation`.
+    The :attr:`chain` is the one to be expressed in terms of the :attr:`reference`, as
+    in Equation :eq:`exchange-coupling-relation`.
     """
 
     reference: ThreeBodyDecayChain
@@ -158,9 +172,9 @@ def get_statistics_sign(state: State) -> int:
 def get_exchange_ties(decay: ThreeBodyDecay) -> list[ExchangeTie]:
     """Pairs of decay chains that an exchange of identical particles ties together.
 
-    Chains are grouped by their resonance **and** their LS couplings, so that a tie relates
-    the same model component in two subsystems. The chain in the lowest-numbered subsystem
-    is the `~ExchangeTie.reference`.
+    Chains are grouped by their resonance **and** their LS couplings, so that a tie
+    relates the same model component in two subsystems. The chain in the lowest-numbered
+    subsystem is the `~ExchangeTie.reference`.
     """
     group_of = {i: g for g in get_identical_state_ids(decay) for i in g}
     ties = []
@@ -195,16 +209,18 @@ def get_exchange_phase(
 ) -> int:
     r"""Phase for writing the decay products of a chain in the opposite order.
 
-    A two-particle state is a constructed object: one of the two particles is listed first
-    and defines the direction of the relative momentum, and the spins are coupled in the
-    listed order. Listing the same two particles the other way round describes the same
-    state in a different basis, at the cost of the phase of Equation
+    A two-particle state is a constructed object: one of the two particles is listed
+    first and defines the direction of the relative momentum, and the spins are coupled
+    in the listed order. Listing the same two particles the other way round describes
+    the same state in a different basis, at the cost of the phase of Equation
     :eq:`bose-exchange-phase`.
 
-    .. note:: This function is identical to ``cparity.get_exchange_phase`` of `PR #203
-        <https://github.com/ComPWA/ampform-dpd/pull/203>`_, which solves the same problem
-        for charge conjugation. The two should be merged into a shared location once both
-        are on the main branch.
+    .. note::
+
+        This function is identical to ``cparity.get_exchange_phase`` of `PR #203
+        <https://github.com/ComPWA/ampform-dpd/pull/203>`_, which solves the same
+        problem for charge conjugation. The two should be merged into a shared location
+        once both are on the main branch.
     """
     child1, child2 = chain.decay_products
     if basis == "helicity":
@@ -273,10 +289,10 @@ def get_missing_exchange_partners(
     """Chains whose exchange partner is absent from the decay.
 
     Each entry is a chain together with the subsystem in which its partner is missing. A
-    non-empty result means that the model cannot be made symmetric under an exchange of the
-    identical final-state particles, which usually means that
-    :func:`~ampform_dpd.adapter.qrules.permute_equal_final_states` was not applied to the
-    `~qrules.transition.ReactionInfo` object.
+    non-empty result means that the model cannot be made symmetric under an exchange of
+    the identical final-state particles, which usually means that
+    :func:`~ampform_dpd.adapter.qrules.permute_equal_final_states` was not applied to
+    the `~qrules.transition.ReactionInfo` object.
     """
     missing = []
     for group in get_identical_state_ids(decay):
@@ -319,10 +335,10 @@ def relate_exchange_couplings(model: AmplitudeModel) -> dict[sp.Indexed, sp.Expr
 
     Only the product of the couplings along a chain is observable, so which of the two
     vertices carries the sign is a choice. It is put on the vertex that identifies the
-    decay chain uniquely: on the **production** coupling in the helicity basis, where the
-    sign depends on nothing but the spins, and on the **decay** coupling in the LS basis,
-    where it depends on :math:`(l, S)` and several LS combinations of one resonance can
-    share a production coupling.
+    decay chain uniquely: on the **production** coupling in the helicity basis, where
+    the sign depends on nothing but the spins, and on the **decay** coupling in the LS
+    basis, where it depends on :math:`(l, S)` and several LS combinations of one
+    resonance can share a production coupling.
 
     Use :func:`symmetrize_identical_particles` to apply these substitutions to a model.
     """
@@ -368,16 +384,18 @@ def _register_substitution(
 
 
 def symmetrize_identical_particles(model: AmplitudeModel) -> AmplitudeModel:
-    """Impose the symmetry of the final state on the couplings of an `.AmplitudeModel`.
+    r"""Impose the symmetry of the final state on the couplings of an `.AmplitudeModel`.
 
-    Substitutes the couplings of each tied decay chain by :math:`\\pm` the couplings of its
-    exchange partner (see :func:`relate_exchange_couplings`) and removes them from the
-    parameter defaults, so that the two chains share one set of free parameters. The
+    Substitutes the couplings of each tied decay chain by :math:`\pm` the couplings of
+    its exchange partner (see :func:`relate_exchange_couplings`) and removes them from
+    the parameter defaults, so that the two chains share one set of free parameters. The
     resulting amplitude is symmetric under an exchange of the identical final-state
     particles (antisymmetric if they are fermions).
 
-    .. note:: This is applied by :meth:`.DalitzPlotDecompositionBuilder.formulate` by
-        default, so there is usually no need to call it yourself.
+    .. note::
+
+        This is applied by :meth:`.DalitzPlotDecompositionBuilder.formulate` by default,
+        so there is usually no need to call it yourself.
     """
     substitutions = relate_exchange_couplings(model)
     if not substitutions:
@@ -407,18 +425,18 @@ def _group_chains(
 
 def _create_transposition(i: FinalStateID, j: FinalStateID) -> StateMap:
     k, *_ = {1, 2, 3} - {i, j}
-    return {i: j, j: i, k: k}  # ty: ignore[invalid-return-type]
+    return {i: j, j: i, k: k}  # ty: ignore[invalid-explicit-return]
 
 
 def _collect_couplings(model: AmplitudeModel) -> list[sp.Indexed]:
     """Collect all coupling symbols that occur in a model.
 
     The amplitude expressions of an `.AmplitudeModel` contain couplings whose helicity
-    indices are still the symbolic summation variable of a `~ampform.sympy.PoolSum`, while
-    the parameter defaults contain the same couplings with the summation variable
+    indices are still the symbolic summation variable of a `~ampform.sympy.PoolSum`,
+    while the parameter defaults contain the same couplings with the summation variable
     substituted by each of its values. Both forms have to be related to their exchange
-    partner, so that the substitutions can be applied before as well as after the sums are
-    evaluated.
+    partner, so that the substitutions can be applied before as well as after the sums
+    are evaluated.
     """
     couplings = {p for p in model.parameter_defaults if isinstance(p, sp.Indexed)}
     for expression in model.amplitudes.values():
@@ -490,15 +508,16 @@ def _relabel_coupling(
     """Rewrite a coupling of one chain as the same coupling of its exchange partner.
 
     Both chains of an `ExchangeTie` are written in the cyclic pair ordering of their own
-    subsystem, and when the exchange re-orders the decay vertex (see :func:`is_reordered`)
-    those two orderings are each other's reverse. The helicity indices of the **decay**
-    coupling then have to be reversed as well, because its first slot is the helicity of a
-    different particle in each of the two chains. Getting this wrong produces a coupling
-    symbol that the partner chain never uses, which silently leaves the two chains with
-    independent parameters instead of tying them.
+    subsystem, and when the exchange re-orders the decay vertex (see
+    :func:`is_reordered`) those two orderings are each other's reverse. The helicity
+    indices of the **decay** coupling then have to be reversed as well, because its
+    first slot is the helicity of a different particle in each of the two chains.
+    Getting this wrong produces a coupling symbol that the partner chain never uses,
+    which silently leaves the two chains with independent parameters instead of tying
+    them.
 
-    The indices only have to be reversed if they are helicities. LS couplings are indexed
-    by :math:`(l, S)` and are the same either way round.
+    The indices only have to be reversed if they are helicities. LS couplings are
+    indexed by :math:`(l, S)` and are the same either way round.
     """
     if kind == "production":
         return coupling.base[reference_label, *coupling.indices[1:]]
