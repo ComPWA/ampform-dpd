@@ -580,7 +580,7 @@ include = [
 [tool.ty.overrides.rules]
 invalid-argument-type = "ignore"
 invalid-assignment = "ignore"
-invalid-return-type = "ignore"
+invalid-explicit-return = "ignore"
 missing-attribute = "ignore"
 unknown-argument = "ignore"
 unsupported-operator = "ignore"

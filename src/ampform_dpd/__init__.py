@@ -446,7 +446,7 @@ def _formulate_clebsch_gordan_factors(
 
 @cache
 def _generate_amplitude_index_bases() -> dict[FinalStateID, sp.IndexedBase]:
-    return dict(enumerate(sp.symbols(R"A^(1:4)", cls=sp.IndexedBase), 1))  # ty: ignore[invalid-return-type]
+    return dict(enumerate(sp.symbols(R"A^(1:4)", cls=sp.IndexedBase), 1))  # ty: ignore[invalid-explicit-return]
 
 
 class _AlignmentWignerGenerator:
@@ -529,15 +529,15 @@ class DefinedExpression:
     subexpressions: dict[sp.Basic, sp.Expr] = field(factory=dict)
 
     @_binary_operation(operator.mul)
-    def __mul__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __mul__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
     @_binary_operation(operator.add)
-    def __add__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __add__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
     @_binary_operation(operator.sub)
-    def __sub__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __sub__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
     @_binary_operation(operator.truediv)
-    def __truediv__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __truediv__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
     @_binary_operation(operator.pow)
-    def __pow__(self, other) -> DefinedExpression: ...  # ty: ignore[empty-body]
+    def __pow__(self, other) -> DefinedExpression: ...  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
 
 
 DynamicsBuilder = Callable[[ThreeBodyDecayChain], DefinedExpression]

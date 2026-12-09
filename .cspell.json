@@ -144,9 +144,7 @@
   "overrides": [
     {
       "filename": "tests/io_serialization/compass.json",
-      "words": [
-        "rhopi"
-      ]
+      "words": ["rhopi"]
     }
   ],
   "language": "en-US",
