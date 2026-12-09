@@ -1,9 +1,11 @@
 """Dynamics builders for :meth:`.register_builder`.
 
-.. note:: As opposed to `AmpForm <https://ampform.rtfd.io>`_, AmpForm-DPD defines
-    dynamics over the **entire decay chain**, not a single isobar node. The dynamics
-    classes and the corresponding builders would have to be extended to implement other
-    dynamics lineshapes.
+.. note::
+
+    As opposed to `AmpForm <https://ampform.rtfd.io>`_, AmpForm-DPD defines dynamics
+    over the **entire decay chain**, not a single isobar node. The dynamics classes and
+    the corresponding builders would have to be extended to implement other dynamics
+    lineshapes.
 """
 
 from __future__ import annotations
@@ -86,7 +88,7 @@ class BreitWignerBuilder:
     parameter_defaults: dict[sp.Basic, complex | float] = field(factory=dict)
 
     def __call__(self, decay_chain: ThreeBodyDecayChain) -> DefinedExpression:
-        """Formulate a (relativistic) Breit-Wigner for this resonance."""
+        """Formulate a (relativistic) Breit–Wigner for this resonance."""
         decay_node = decay_chain.decay_node
         s = get_mandelstam_s(decay_node)
         if self.energy_dependent_width:
