@@ -47,7 +47,6 @@ Source = "https://github.com/ComPWA/ampform-dpd"
 
 [project.optional-dependencies]
 numba = ["tensorwaves[numba]"]
-tf = ["tensorwaves[tf]"]
 
 [dependency-groups]
 dev = [
@@ -114,7 +113,7 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [tool.compwa.policy]
-dev-python-version = "3.13"  # TensorFlow provides no wheels for Python 3.14 yet
+dev-python-version = "3.13"
 repo-name = "ampform-dpd"
 repo-title = "AmpForm-DPD"
 
