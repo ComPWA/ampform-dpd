@@ -103,11 +103,11 @@ class ThreeBodyDecay:
 
     @property
     def initial_state(self) -> InitialState:
-        return self.states[0]  # ty: ignore[invalid-return-type]
+        return self.states[0]  # ty: ignore[invalid-explicit-return]
 
     @property
     def final_state(self) -> dict[FinalStateID, FinalState]:
-        return {s.index: s for s in self.states.values() if s.index != 0}  # ty: ignore[invalid-return-type]
+        return {s.index: s for s in self.states.values() if s.index != 0}  # ty: ignore[invalid-explicit-return]
 
     def find_chain(self, resonance_name: str) -> ThreeBodyDecayChain:
         for chain in self.chains:
@@ -173,7 +173,7 @@ class ThreeBodyDecayChain:
     @cache  # ruff: ignore[cached-instance-method]
     def final_state(self) -> tuple[FinalState, FinalState, FinalState]:
         final_state = (*self.decay_products, self.spectator)
-        return tuple(sorted(final_state, key=lambda x: x.index))  # ty: ignore[invalid-return-type]
+        return tuple(sorted(final_state, key=lambda x: x.index))  # ty: ignore[invalid-explicit-return]
 
     @property
     def parent(self) -> InitialState:
@@ -196,7 +196,7 @@ class ThreeBodyDecayChain:
         return (
             to_particle(self.decay_node.child1),
             to_particle(self.decay_node.child2),
-        )  # ty: ignore[invalid-return-type]
+        )  # ty: ignore[invalid-explicit-return]
 
     @property
     def spectator(self) -> FinalState:
