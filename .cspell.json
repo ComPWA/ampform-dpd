@@ -143,8 +143,8 @@
   ],
   "overrides": [
     {
-      "filename": "tests/io_serialization/compass.json",
-      "words": ["rhopi"]
+      "filename": "tests/io_serialization/compass*.json",
+      "words": ["pipi", "rhopi"]
     }
   ],
   "language": "en-US",

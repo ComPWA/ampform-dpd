@@ -3,6 +3,7 @@ from __future__ import annotations
 # cspell:ignore errstate
 import math
 import re
+import warnings
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
@@ -12,7 +13,7 @@ import numpy as np
 from ampform_dpd.io.serialization.compiler import CompiledWorkspace, compile_workspace
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Mapping
 
     from ampform_dpd.io.serialization.workspace import Workspace
 
@@ -69,9 +70,7 @@ def validate_checksums(
         compiled, compilation_diagnostics = _compile_targets(
             workspace, backend, targets
         )
-    points = {
-        point["name"]: point["parameters"] for point in workspace.reference_points
-    }
+    points = {point["name"]: point for point in workspace.reference_points}
     return tuple(
         _validate_checksum(
             checksum,
@@ -119,7 +118,7 @@ def _compile_targets(
 
 def _validate_checksum(
     checksum: Mapping[str, Any],
-    points: Mapping[str, Iterable[Mapping[str, Any]]],
+    points: Mapping[str, Mapping[str, Any]],
     compiled: CompiledWorkspace,
     compilation_diagnostics: Mapping[str, str],
     *,
@@ -128,16 +127,13 @@ def _validate_checksum(
 ) -> ChecksumResult:
     target = checksum["distribution"]
     point_name = checksum["point"]
-    parameters = points.get(point_name)
-    if parameters is None:
+    point_definition = points.get(point_name)
+    if point_definition is None:
         point = {}
         point_diagnostic = f"Reference point {point_name!r} was not found"
     else:
         try:
-            point = {
-                parameter["name"]: _to_number(parameter["value"])
-                for parameter in parameters
-            }
+            point = _to_point(point_definition, compiled.workspace)
         except Exception as exception:  # ruff: ignore[blind-except]
             point = {}
             point_diagnostic = (
@@ -217,11 +213,79 @@ def _validate_checksum(
     )
 
 
+def _to_point(
+    definition: Mapping[str, Any], workspace: Workspace
+) -> dict[str, float | complex]:
+    if "final_state" in definition:
+        return _to_invariants(definition, workspace)
+    return {
+        parameter["name"]: _to_number(parameter["value"])
+        for parameter in definition["parameters"]
+    }
+
+
+def _to_invariants(
+    definition: Mapping[str, Any], workspace: Workspace
+) -> dict[str, float | complex]:
+    r"""Compute :math:`\sigma_k = (p_i + p_j)^2` from a phase-space point.
+
+    The final-state four-momenta are matched by index, with :math:`(i, j, k)` cyclic.
+    """
+    momenta = {
+        int(item["index"]): np.array([
+            float(item["p"][c]) for c in ("E", "px", "py", "pz")
+        ])
+        for item in definition["final_state"]
+    }
+    if set(momenta) != {1, 2, 3}:
+        msg = f"Expected final-state indices 1, 2, 3, got {sorted(momenta)}"
+        raise ValueError(msg)
+    masses = _get_domain_masses(definition, workspace)
+    for index, momentum in momenta.items():
+        mass = masses.get(index)
+        if (
+            mass is not None
+            and abs(_invariant_mass_squared(momentum) - mass**2) > _ON_SHELL_TOLERANCE
+        ):
+            msg = (
+                f"Four-momentum of final state {index} is off shell: "
+                f"p² = {_invariant_mass_squared(momentum)}, m² = {mass**2}"
+            )
+            warnings.warn(msg, category=UserWarning, stacklevel=2)
+    return {
+        f"sigma{k}": _invariant_mass_squared(momenta[i] + momenta[j])
+        for i, j, k in [(2, 3, 1), (3, 1, 2), (1, 2, 3)]
+    }
+
+
+_ON_SHELL_TOLERANCE = 1e-6
+"""Maximal deviation in GeV² of :math:`p^2` from :math:`m^2` before warning."""
+
+
+def _get_domain_masses(
+    definition: Mapping[str, Any], workspace: Workspace
+) -> dict[int, float]:
+    domain_name = definition.get("domain")
+    for domain in workspace.definition.get("domains", ()):
+        if domain.get("name") == domain_name:
+            return {int(s["index"]): float(s["mass"]) for s in domain["final_state"]}
+    msg = f"Domain {domain_name!r} of phase-space point {definition['name']!r} was not found"
+    raise ValueError(msg)
+
+
+def _invariant_mass_squared(momentum: np.ndarray) -> float:
+    energy, *spatial = momentum
+    return float(energy**2 - sum(p**2 for p in spatial))
+
+
 def _transform_point(
     target: str,
     point: Mapping[str, float | complex],
     compiled: CompiledWorkspace,
 ) -> dict[str, Any]:
+    if target in compiled.workspace.distributions and _is_invariants(point):
+        coordinates = compiled.coordinates.get(target, ("sigma1", "sigma2"))
+        return {name: point[name] for name in coordinates}
     coordinate_map = compiled.coordinate_maps.get(target)
     if coordinate_map is not None:
         return {
@@ -237,6 +301,10 @@ def _transform_point(
             variable = next(iter(variables))
             return {str(variable): next(iter(point.values()))}
     return {_to_invariant_name(name): value for name, value in point.items()}
+
+
+def _is_invariants(point: Mapping[str, Any]) -> bool:
+    return set(point) == {"sigma1", "sigma2", "sigma3"}
 
 
 def _to_invariant_name(name: str) -> str:
