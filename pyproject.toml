@@ -566,6 +566,7 @@ invalid-typed-dict-key = "ignore"
 [[tool.ty.overrides]]
 include = [
     "docs/comparison/d2kkk.ipynb",
+    "docs/comparison/d2pipipi.ipynb",
     "docs/comparison/jpsi2phipipi.ipynb",
     "docs/comparison/jpsi2pipipi.ipynb",
     "docs/dynamics.ipynb",
