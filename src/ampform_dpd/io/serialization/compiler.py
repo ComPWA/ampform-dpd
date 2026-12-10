@@ -146,11 +146,9 @@ def _deep_compilation() -> Generator[None]:
     """Temporarily raise the recursion limit for compiling deeply nested code.
 
     Before Python 3.12, the bytecode compiler derives its depth limit from the recursion
-    limit, so large serialized models raise a `RecursionError` during lambdification.
+    limit, so large serialized models raise a `RecursionError` during lambdification. On
+    later versions, the higher limit is harmless.
     """
-    if sys.version_info >= (3, 12):
-        yield
-        return
     old_limit = sys.getrecursionlimit()
     sys.setrecursionlimit(max(old_limit, 3_000))
     try:
