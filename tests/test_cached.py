@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+import subprocess  # ruff: ignore[suspicious-subprocess-import]
+import sys
 from typing import TYPE_CHECKING
 
 import pytest
@@ -11,6 +14,8 @@ from ampform_dpd.adapter.qrules import normalize_state_ids, to_three_body_decay
 from ampform_dpd.dynamics.builder import formulate_breit_wigner_with_form_factor
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from qrules.transition import ReactionInfo
 
     from ampform_dpd import AmplitudeModel
@@ -63,6 +68,33 @@ def describe_get_readable_hash():
             for key, expression in model.amplitudes.items()
         }
         assert hashes == repeated_hashes
+
+
+def describe_lambdify():
+    @pytest.mark.parametrize(
+        ("jax_enable_x64", "expected_dtype"),
+        [(None, "float64"), ("1", "float64"), ("0", "float32")],
+    )
+    def it_respects_the_jax_precision_setting(
+        jax_enable_x64: str | None, expected_dtype: str, tmp_path: Path
+    ):
+        env = {k: v for k, v in os.environ.items() if k != "JAX_ENABLE_X64"}
+        env |= {"COMPWA_CACHE_DIR": str(tmp_path), "JAX_PLATFORMS": "cpu"}
+        if jax_enable_x64 is not None:
+            env["JAX_ENABLE_X64"] = jax_enable_x64
+        script = """if True:
+            import jax.numpy as jnp
+            import sympy as sp
+            from ampform_dpd.io.cached import lambdify
+
+            func = lambdify(sp.Symbol("x") ** 2, backend="jax")
+            print(func({"x": jnp.linspace(0, 1, 3)}).dtype)
+        """
+        for _ in ["no cache", "cache on disk"]:
+            output = subprocess.check_output(  # ruff: ignore[subprocess-without-shell-equals-true]
+                [sys.executable, "-c", script], env=env, text=True
+            )
+            assert output.split()[-1] == expected_dtype
 
 
 def _formulate_model(reaction: ReactionInfo, min_ls: bool) -> AmplitudeModel:
