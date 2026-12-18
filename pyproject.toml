@@ -50,7 +50,7 @@ numba = ["tensorwaves[numba]"]
 
 [dependency-groups]
 dev = [
-    "ruff",
+    "ruff>=0.17.7",
     "ty",
     { include-group = "doc" },
     { include-group = "jupyter" },
@@ -402,25 +402,26 @@ ignore = [
     "FBT",
     "PTH",
     "any-type",
+    "docstring-section-name-without-colon",
     "explicit-string-concatenation",
-    "if-else-block-instead-of-if-exp",
-    "incorrect-blank-line-before-class",
+    "if-else-assignment-to-same-variable",
+    "incorrect-blank-line-before-class-docstring",
     "line-too-long",
     "logging-f-string",
+    "manual-path-read",
+    "manual-path-write",
     "missing-copyright-notice",
-    "missing-dashed-underline-after-section",
-    "missing-section-name-colon",
+    "missing-docstring-section-underline",
     "missing-trailing-comma",
-    "multi-line-summary-second-line",
+    "multiline-docstring-summary-on-first-line",
     "no-explicit-stacklevel",
     "non-ascii-name",
     "non-empty-init-module",
     "pytest-fixture-incorrect-parentheses-style",
-    "read-whole-file",
     "reimplemented-starmap",
     "single-line-implicit-string-concatenation",
     "suspicious-pickle-usage",
-    "too-many-arguments",
+    "too-many-parameters",
     "undocumented-magic-method",
     "undocumented-public-class",
     "undocumented-public-function",
@@ -428,7 +429,6 @@ ignore = [
     "undocumented-public-method",
     "unnecessary-collection-call",
     "unspecified-encoding",
-    "write-whole-file",
 ]
 select = ["ALL"]
 task-tags = ["cspell"]
@@ -479,7 +479,7 @@ extend-ignore-names = [
     "mixed-case-variable-in-global-scope",
     "module-import-not-at-top-of-file",
     "non-lowercase-variable-in-function",
-    "redefined-loop-name",
+    "redefined-for-or-with-target",
     "too-many-blank-lines",
     "useless-expression",
     "useless-semicolon",
@@ -498,10 +498,10 @@ extend-ignore-names = [
 ]
 "serialization.ipynb" = [
     "ambiguous-variable-name",
-    "camelcase-imported-as-lowercase",
+    "camel-case-imported-as-lowercase",
     "non-ascii-import-name",
     "import-private-name",
-    "unused-noqa",
+    "unused-suppression-comment",
 ]
 "setup.py" = ["undocumented-public-module"]
 "src/ampform_dpd/io/cached.py" = ["suspicious-pickle-import"]
@@ -511,15 +511,15 @@ extend-ignore-names = [
     "D",
     "T20",
     "assert",
-    "boolean-type-hint-positional-argument",
+    "boolean-annotated-positional-parameter",
     "complex-structure",
     "float-equality-comparison",
     "implicit-namespace-package",
     "import-private-name",
     "magic-value-comparison",
-    "no-self-use",
     "private-member-access",
     "too-many-statements",
+    "unused-self",
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -554,7 +554,7 @@ key-empty = "off"
 
 [[tool.tombi.schemas]]
 root = "tool.compwa.policy"
-path = "https://raw.githubusercontent.com/ComPWA/policy/0.10.10/compwa-policy.schema.json"
+path = "https://raw.githubusercontent.com/ComPWA/policy/0.10.12/compwa-policy.schema.json"
 include = ["pyproject.toml"]
 
 [[tool.ty.overrides]]
