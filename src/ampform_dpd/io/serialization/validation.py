@@ -99,7 +99,7 @@ def _compile_targets(
             compiled_target = compile_workspace(
                 workspace, backend=backend, targets=[target]
             )
-        except Exception as exception:  # ruff: ignore[blind-except]
+        except Exception as exception:  # ruff: ignore[catch-exception-or-base-exception]
             diagnostics[target] = f"{type(exception).__name__}: {exception}"
             continue
         functions.update(compiled_target.functions)
@@ -138,7 +138,7 @@ def _validate_checksum(
                 parameter["name"]: _to_number(parameter["value"])
                 for parameter in parameters
             }
-        except Exception as exception:  # ruff: ignore[blind-except]
+        except Exception as exception:  # ruff: ignore[catch-exception-or-base-exception]
             point = {}
             point_diagnostic = (
                 f"Invalid reference point {point_name!r}: "
@@ -149,7 +149,7 @@ def _validate_checksum(
     immutable_point = MappingProxyType(dict(point))
     try:
         reference = _to_number(checksum["value"])
-    except Exception as exception:  # ruff: ignore[blind-except]
+    except Exception as exception:  # ruff: ignore[catch-exception-or-base-exception]
         return _failed_result(
             target,
             point_name=point_name,
@@ -184,7 +184,7 @@ def _validate_checksum(
         with np.errstate(invalid="ignore"):
             inputs = _transform_point(target, point, compiled)
             value = _to_number(function(inputs))
-    except Exception as exception:  # ruff: ignore[blind-except]
+    except Exception as exception:  # ruff: ignore[catch-exception-or-base-exception]
         diagnostic = f"{type(exception).__name__}: {exception}"
         return _failed_result(
             target,

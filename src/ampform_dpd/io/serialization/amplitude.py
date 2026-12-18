@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import sympy as sp
 from ampform.sympy import PoolSum, unevaluated
-from sympy.functions.special.tensor_functions import KroneckerDelta as δ  # ruff: ignore[camelcase-imported-as-lowercase, non-ascii-import-name]
+from sympy.functions.special.tensor_functions import KroneckerDelta as δ  # ruff: ignore[camel-case-imported-as-lowercase, non-ascii-import-name]
 from sympy.physics.quantum.cg import CG
 from sympy.physics.quantum.spin import Rotation as Wigner
 
@@ -127,7 +127,7 @@ def formulate(  # ruff: ignore[too-many-locals]
     )
 
 
-def formulate_chain_amplitude(  # ruff: ignore[too-many-locals, too-many-positional-arguments]
+def formulate_chain_amplitude(  # ruff: ignore[too-many-locals, too-many-positional-parameters]
     λ0: sp.Rational,
     λ1: sp.Rational,
     λ2: sp.Rational,

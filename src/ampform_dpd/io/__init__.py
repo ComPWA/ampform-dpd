@@ -281,7 +281,7 @@ def mute_ampform_warnings() -> None:
 def simplify_latex_rendering() -> None:
     """Improve LaTeX rendering of an `~sympy.tensor.indexed.Indexed` object."""
 
-    def _print_Indexed_latex(self, printer, *args) -> str:  # ruff: ignore[invalid-function-name]
+    def _print_Indexed_latex(self, printer, *args) -> str:  # ruff: ignore[non-lowercase-function-name]
         base = printer._print(self.base)
         indices = ", ".join(map(printer._print, self.indices))
         return f"{base}_{{{indices}}}"
