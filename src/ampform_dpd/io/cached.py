@@ -73,7 +73,6 @@ def lambdify(
         backend = parameters
         parameters = None
     if backend == "jax":
-        # a function that is loaded from disk skips the initialization in TensorWaves
         _initialize_jax()
     if parameters is None:
         return _lambdify_impl(expr, backend=backend)

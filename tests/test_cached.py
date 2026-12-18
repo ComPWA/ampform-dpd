@@ -82,7 +82,8 @@ def describe_lambdify():
         env |= {"COMPWA_CACHE_DIR": str(tmp_path), "JAX_PLATFORMS": "cpu"}
         if jax_enable_x64 is not None:
             env["JAX_ENABLE_X64"] = jax_enable_x64
-        script = """if True:
+        script = """\
+        if True:
             import jax.numpy as jnp
             import sympy as sp
             from ampform_dpd.io.cached import lambdify
