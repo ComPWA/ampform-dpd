@@ -6,13 +6,16 @@ import sys
 from textwrap import dedent
 from typing import TYPE_CHECKING
 
+import numpy as np
 import pytest
 import qrules
+import sympy as sp
 from ampform.sympy._cache import get_readable_hash
 
 from ampform_dpd import DalitzPlotDecompositionBuilder
 from ampform_dpd.adapter.qrules import normalize_state_ids, to_three_body_decay
 from ampform_dpd.dynamics.builder import formulate_breit_wigner_with_form_factor
+from ampform_dpd.io.cached import lambdify
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -96,6 +99,22 @@ def describe_lambdify():
                 [sys.executable, "-c", script], env=env, text=True
             )
             assert output.split()[-1] == expected_dtype
+
+    @pytest.mark.parametrize("parametrized", [False, True])
+    def it_creates_a_function_without_disk_cache(
+        parametrized: bool, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ):
+        monkeypatch.setenv("COMPWA_CACHE_DIR", str(tmp_path))
+        a, x = sp.symbols("a x")
+        if parametrized:
+            func = lambdify(a * x**2, {a: 2.0}, backend="numpy")
+            assert func.parameters == {"a": 2.0}
+        else:
+            func = lambdify(a * x**2, backend="numpy")
+        assert func({"a": np.array(2.0), "x": np.array([1.0, 2.0])}).tolist() == [
+            2.0,
+            8.0,
+        ]
 
 
 def _formulate_model(reaction: ReactionInfo, min_ls: bool) -> AmplitudeModel:
