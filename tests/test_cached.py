@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess  # ruff: ignore[suspicious-subprocess-import]
 import sys
+from textwrap import dedent
 from typing import TYPE_CHECKING
 
 import pytest
@@ -82,15 +83,14 @@ def describe_lambdify():
         env |= {"COMPWA_CACHE_DIR": str(tmp_path), "JAX_PLATFORMS": "cpu"}
         if jax_enable_x64 is not None:
             env["JAX_ENABLE_X64"] = jax_enable_x64
-        script = """\
-        if True:
+        script = dedent("""
             import jax.numpy as jnp
             import sympy as sp
             from ampform_dpd.io.cached import lambdify
 
             func = lambdify(sp.Symbol("x") ** 2, backend="jax")
             print(func({"x": jnp.linspace(0, 1, 3)}).dtype)
-        """
+        """)
         for _ in ["no cache", "cache on disk"]:
             output = subprocess.check_output(  # ruff: ignore[subprocess-without-shell-equals-true]
                 [sys.executable, "-c", script], env=env, text=True
