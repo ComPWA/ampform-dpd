@@ -9,6 +9,7 @@ import cloudpickle
 from ampform.sympy._cache import cache_to_disk  # ruff: ignore[import-private-name]
 from ampform.sympy.cached import doit, simplify, subs, trigsimp, unfold, xreplace
 from frozendict import frozendict
+from tensorwaves.config import _initialize_jax  # ruff: ignore[import-private-name]
 from tensorwaves.function.sympy import create_function, create_parametrized_function
 
 if TYPE_CHECKING:
@@ -72,9 +73,7 @@ def lambdify(
         backend = parameters
         parameters = None
     if backend == "jax":
-        import jax  # ruff: ignore[import-outside-top-level]
-
-        jax.config.update("jax_enable_x64", True)
+        _initialize_jax()
     if parameters is None:
         return _lambdify_impl(expr, backend=backend)
     return _lambdify_impl(expr, frozendict(parameters), backend=backend)

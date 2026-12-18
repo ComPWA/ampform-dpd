@@ -6,6 +6,8 @@ import pytest
 import sympy as sp
 
 from ampform_dpd.io.serialization.amplitude import (
+    HelicityRecoupling,
+    LSRecoupling,
     ParityRecoupling,
     _get_decay_product_helicities,
     _get_final_state_helicities,
@@ -78,3 +80,21 @@ def test_get_weight(model_definition: ModelDefinition):
 def test_parity_recoupling_does_not_duplicate_zero_helicities():
     recoupling = ParityRecoupling(λa=0, λb=0, λa0=0, λb0=0, f=1)  # ty: ignore[unknown-argument]
     assert recoupling.doit() == 1
+
+
+def test_helicity_recoupling():
+    recoupling = HelicityRecoupling(λa=half, λb=0, λa0=half, λb0=0)  # ty: ignore[unknown-argument]
+    assert recoupling.doit() == 1
+    recoupling = HelicityRecoupling(λa=-half, λb=0, λa0=half, λb0=0)  # ty: ignore[unknown-argument]
+    assert recoupling.doit() == 0
+
+
+@pytest.mark.parametrize(("λa", "expected"), [(+half, 1), (-half, -1)])
+def test_parity_recoupling(λa: sp.Rational, expected: int):
+    recoupling = ParityRecoupling(λa=λa, λb=0, λa0=half, λb0=0, f=-1)  # ty: ignore[unknown-argument]
+    assert recoupling.doit() == expected
+
+
+def test_ls_recoupling():
+    recoupling = LSRecoupling(λa=half, λb=0, l=0, s=half, ja=half, jb=0, j=half)  # ty: ignore[unknown-argument]
+    assert recoupling.doit() == sp.sqrt(2) / 2

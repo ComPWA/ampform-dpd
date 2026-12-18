@@ -196,7 +196,7 @@ requires-dist = [
     { name = "numpy" },
     { name = "qrules", specifier = ">=0.10.0" },
     { name = "sympy", specifier = ">=1.10" },
-    { name = "tensorwaves", extras = ["jax"] },
+    { name = "tensorwaves", extras = ["jax"], specifier = ">=0.4.17" },
     { name = "tensorwaves", extras = ["numba"], marker = "extra == 'numba'" },
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]

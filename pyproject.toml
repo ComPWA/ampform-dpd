@@ -30,7 +30,7 @@ dependencies = [
     "numpy",
     "qrules>=0.10.0",
     "sympy>=1.10",  # module sympy.printing.numpy and array expressions with shape kwarg
-    "tensorwaves[jax]",
+    "tensorwaves[jax]>=0.4.17",
     'typing-extensions; python_version <"3.13.0"',
 ]
 dynamic = ["version"]
