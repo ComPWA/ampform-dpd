@@ -57,7 +57,6 @@ def _create_form_factor(s: sp.Symbol, isobar: IsobarNode) -> DefinedExpression:
     The mass of a resonance is its invariant mass :math:`\sqrt{s}`, while the mass of an
     initial or final state is a parameter.
     """
-    parameter_defaults: dict[sp.Basic, complex | float] = {}
 
     def create_mass(node: IsobarNode | Particle) -> sp.Expr:
         particle = to_particle(node)
@@ -68,7 +67,9 @@ def _create_form_factor(s: sp.Symbol, isobar: IsobarNode) -> DefinedExpression:
         return mass
 
     meson_radius = _create_meson_radius_symbol(isobar)
-    parameter_defaults[meson_radius] = 1
+    parameter_defaults: dict[sp.Basic, complex | float] = {
+        meson_radius: 1,
+    }
     form_factor = FormFactor(
         s=create_mass(isobar.parent) ** 2,  # ty: ignore[unknown-argument]
         m1=create_mass(isobar.child1),  # ty: ignore[unknown-argument]
