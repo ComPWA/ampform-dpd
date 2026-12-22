@@ -16,7 +16,13 @@ from ampform.dynamics.phasespace import PhaseSpaceFactor, PhaseSpaceFactorProtoc
 from attrs import define
 
 from ampform_dpd import DefinedExpression, create_mass_symbol, to_particle
-from ampform_dpd.decay import DecayNode, IsobarNode, State, ThreeBodyDecayChain
+from ampform_dpd.decay import (
+    DecayNode,
+    IsobarNode,
+    Particle,
+    State,
+    ThreeBodyDecayChain,
+)
 from ampform_dpd.dynamics import RelativisticBreitWigner, SimpleBreitWigner
 
 
@@ -46,27 +52,31 @@ formulate_breit_wigner_with_form_factor = BreitWignerBuilder()
 
 
 def _create_form_factor(s: sp.Symbol, isobar: IsobarNode) -> DefinedExpression:
-    if isinstance(isobar.parent, State):
-        inv_mass = sp.Symbol("m0", nonnegative=True)
-    else:
-        inv_mass = get_mandelstam_s(isobar)
-    outgoing_state_mass1 = create_mass_symbol(isobar.child1)
-    outgoing_state_mass2 = create_mass_symbol(isobar.child2)
+    r"""Formulate the Blatt–Weisskopf form factor of a two-body decay node.
+
+    The mass of a resonance is its invariant mass :math:`\sqrt{s}`, while the mass of an
+    initial or final state is a parameter.
+    """
+
+    def create_mass(node: IsobarNode | Particle) -> sp.Expr:
+        particle = to_particle(node)
+        if not isinstance(particle, State):
+            return sp.sqrt(s)
+        mass = create_mass_symbol(particle)
+        parameter_defaults[mass] = particle.mass
+        return mass
+
     meson_radius = _create_meson_radius_symbol(isobar)
+    parameter_defaults: dict[sp.Basic, complex | float] = {
+        meson_radius: 1,
+    }
     form_factor = FormFactor(
-        s=inv_mass**2,  # ty: ignore[unknown-argument]
-        m1=outgoing_state_mass1,  # ty: ignore[unknown-argument]
-        m2=outgoing_state_mass2,  # ty: ignore[unknown-argument]
+        s=create_mass(isobar.parent) ** 2,  # ty: ignore[unknown-argument]
+        m1=create_mass(isobar.child1),  # ty: ignore[unknown-argument]
+        m2=create_mass(isobar.child2),  # ty: ignore[unknown-argument]
         angular_momentum=_get_angular_momentum(isobar),  # ty: ignore[unknown-argument]
         meson_radius=meson_radius,  # ty: ignore[unknown-argument]
     )
-    parameter_defaults: dict[sp.Basic, complex | float] = {
-        meson_radius: 1,
-        outgoing_state_mass1: to_particle(isobar.child1).mass,
-        outgoing_state_mass2: to_particle(isobar.child2).mass,
-    }
-    if not inv_mass.name.startswith("s"):
-        parameter_defaults[inv_mass] = to_particle(isobar).mass
     return DefinedExpression(form_factor, parameter_defaults)
 
 
