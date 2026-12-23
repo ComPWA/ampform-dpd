@@ -15,7 +15,7 @@ from ampform.sympy._cache import get_readable_hash
 from ampform_dpd import DalitzPlotDecompositionBuilder
 from ampform_dpd.adapter.qrules import normalize_state_ids, to_three_body_decay
 from ampform_dpd.dynamics.builder import formulate_breit_wigner_with_form_factor
-from ampform_dpd.io.cached import lambdify
+from ampform_dpd.io.cached import _lambdify_impl, lambdify
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -115,6 +115,28 @@ def describe_lambdify():
             2.0,
             8.0,
         ]
+
+    @pytest.mark.parametrize("cache_type", ["memory", "disk"])
+    def it_keeps_the_given_parameter_order(
+        cache_type: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ):
+        monkeypatch.setattr("ampform.sympy._cache._get_cache_dir", lambda: tmp_path)
+        _lambdify_impl.cache_clear()
+        a, b, x = sp.symbols("a b x")
+        data = {"x": np.array([1.0, 2.0])}
+        for parameters in ({b: 3.0, a: 2.0}, {a: 2.0, b: 3.0}):
+            func = lambdify(a * x + b, parameters, backend="numpy")
+            assert list(func.parameters) == [str(symbol) for symbol in parameters]
+            assert func(data).tolist() == [5.0, 7.0]
+            if cache_type == "disk":
+                _lambdify_impl.cache_clear()
+        assert len([path for path in tmp_path.rglob("*") if path.is_file()]) == 1
+
+    def it_does_not_share_parameter_updates():
+        a, x = sp.symbols("a x")
+        func = lambdify(a * x, {a: 2.0}, backend="numpy")
+        func.update_parameters({"a": 5.0})
+        assert lambdify(a * x, {a: 2.0}, backend="numpy").parameters == {"a": 2.0}
 
 
 def _formulate_model(reaction: ReactionInfo, min_ls: bool) -> AmplitudeModel:
