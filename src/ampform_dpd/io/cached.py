@@ -10,16 +10,14 @@ from ampform.sympy._cache import cache_to_disk  # ruff: ignore[import-private-na
 from ampform.sympy.cached import doit, simplify, subs, trigsimp, unfold, xreplace
 from frozendict import frozendict
 from tensorwaves.config import _initialize_jax  # ruff: ignore[import-private-name]
+from tensorwaves.function import ParametrizedBackendFunction
 from tensorwaves.function.sympy import create_function, create_parametrized_function
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
     import sympy as sp
-    from tensorwaves.function import (
-        ParametrizedBackendFunction,
-        PositionalArgumentFunction,
-    )
+    from tensorwaves.function import PositionalArgumentFunction
     from tensorwaves.interface import Function, ParameterValue, ParametrizedFunction
 
 __all__ = [
@@ -53,6 +51,11 @@ def lambdify(
     The cached result is fetched from disk if the hash of the expression is the same as
     the hash embedded in the filename.
 
+    The hash does not depend on the order of the ``parameters``. The returned function
+    always lists its parameters in the order in which they were given, and each call
+    returns a new function object, so that updating its parameters does not affect other
+    functions that were created from the same expression.
+
     Args:
         expr: A `sympy.Expr <sympy.core.expr.Expr>` on which to call
             :func:`~tensorwaves.function.sympy.create_function` or
@@ -76,7 +79,12 @@ def lambdify(
         _initialize_jax()
     if parameters is None:
         return _lambdify_impl(expr, backend=backend)
-    return _lambdify_impl(expr, frozendict(parameters), backend=backend)
+    cached_function = _lambdify_impl(expr, frozendict(parameters), backend=backend)
+    return ParametrizedBackendFunction(
+        function=cached_function.function,
+        argument_order=cached_function.argument_order,
+        parameters={str(symbol): value for symbol, value in parameters.items()},
+    )
 
 
 @cache
