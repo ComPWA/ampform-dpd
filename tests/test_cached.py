@@ -138,6 +138,27 @@ def describe_lambdify():
         func.update_parameters({"a": 5.0})
         assert lambdify(a * x, {a: 2.0}, backend="numpy").parameters == {"a": 2.0}
 
+    @pytest.mark.parametrize("supports_backend", [False, True])
+    def it_passes_the_backend_if_tensorwaves_supports_it(
+        supports_backend: bool, monkeypatch: pytest.MonkeyPatch
+    ):
+        def create_without_backend(function, argument_order, parameters):
+            return {"parameters": parameters}
+
+        def create_with_backend(function, argument_order, parameters, backend=None):
+            return {"parameters": parameters, "backend": backend}
+
+        monkeypatch.setattr(
+            "ampform_dpd.io.cached.ParametrizedBackendFunction",
+            create_with_backend if supports_backend else create_without_backend,
+        )
+        a, x = sp.symbols("a x")
+        arguments = lambdify(a * x, {a: 2.0}, backend="numpy")
+        expected = {"parameters": {"a": 2.0}}
+        if supports_backend:
+            expected["backend"] = "numpy"
+        assert arguments == expected
+
 
 def _formulate_model(reaction: ReactionInfo, min_ls: bool) -> AmplitudeModel:
     transitions = normalize_state_ids(reaction.transitions)

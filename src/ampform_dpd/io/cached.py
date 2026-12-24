@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import inspect
 from functools import cache
-from typing import TYPE_CHECKING, overload
+from typing import TYPE_CHECKING, Any, overload
 
 import cloudpickle
 from ampform.sympy._cache import cache_to_disk  # ruff: ignore[import-private-name]
@@ -84,7 +85,20 @@ def lambdify(
         function=cached_function.function,
         argument_order=cached_function.argument_order,
         parameters={str(symbol): value for symbol, value in parameters.items()},
+        **_create_backend_argument(backend),
     )
+
+
+def _create_backend_argument(backend: str) -> dict[str, Any]:
+    """Create the ``backend`` argument if the installed TensorWaves supports it.
+
+    TensorWaves v0.5.0 and older do not have this argument. Newer versions need it to
+    determine the backend of an estimator from its function.
+    """
+    signature = inspect.signature(ParametrizedBackendFunction)
+    if "backend" in signature.parameters:
+        return {"backend": backend}
+    return {}
 
 
 @cache
