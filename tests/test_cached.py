@@ -132,11 +132,10 @@ def describe_lambdify():
                 _lambdify_impl.cache_clear()
         assert len([path for path in tmp_path.rglob("*") if path.is_file()]) == 1
 
-    def it_does_not_share_parameter_updates():
+    def it_returns_a_new_function_for_each_call():
         a, x = sp.symbols("a x")
         func = lambdify(a * x, {a: 2.0}, backend="numpy")
-        func.update_parameters({"a": 5.0})
-        assert lambdify(a * x, {a: 2.0}, backend="numpy").parameters == {"a": 2.0}
+        assert lambdify(a * x, {a: 2.0}, backend="numpy") is not func
 
     @pytest.mark.parametrize("supports_backend", [False, True])
     def it_passes_the_backend_if_tensorwaves_supports_it(

@@ -23,6 +23,7 @@ set_intersphinx_version_remapping({
     },
     "matplotlib": {"3.9.1.post1": "3.9.1"},
     "mpl-interactions": {"0.24.1": "0.24.0"},
+    "tensorwaves": {r"^0\.\d+\.\d+\.dev\d+\+g[0-9a-f]+": "latest"},
 })
 
 BRANCH = get_branch_name()
