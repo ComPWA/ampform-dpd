@@ -196,8 +196,8 @@ requires-dist = [
     { name = "numpy" },
     { name = "qrules", specifier = ">=0.10.0" },
     { name = "sympy", specifier = ">=1.10" },
-    { name = "tensorwaves", extras = ["jax"], specifier = ">=0.4.17" },
-    { name = "tensorwaves", extras = ["numba"], marker = "extra == 'numba'" },
+    { name = "tensorwaves", extras = ["jax"], git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes" },
+    { name = "tensorwaves", extras = ["numba"], marker = "extra == 'numba'", git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes" },
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 provides-extras = ["numba"]
@@ -232,7 +232,7 @@ dev = [
     { name = "sphinx-togglebutton" },
     { name = "sphinxcontrib-bibtex" },
     { name = "sphinxcontrib-mermaid" },
-    { name = "tensorwaves", extras = ["phsp"] },
+    { name = "tensorwaves", extras = ["phsp"], git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes" },
     { name = "tqdm" },
     { name = "ty" },
 ]
@@ -252,7 +252,7 @@ doc = [
     { name = "sphinx-togglebutton" },
     { name = "sphinxcontrib-bibtex" },
     { name = "sphinxcontrib-mermaid" },
-    { name = "tensorwaves", extras = ["phsp"] },
+    { name = "tensorwaves", extras = ["phsp"], git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes" },
     { name = "tqdm" },
 ]
 jupyter = [
@@ -269,7 +269,7 @@ jupyter = [
     { name = "python-lsp-ruff" },
     { name = "python-lsp-server" },
     { name = "qrules", specifier = ">=0.10.12" },
-    { name = "tensorwaves", extras = ["phsp"] },
+    { name = "tensorwaves", extras = ["phsp"], git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes" },
     { name = "tqdm" },
 ]
 notebooks = [
@@ -278,7 +278,7 @@ notebooks = [
     { name = "matplotlib" },
     { name = "pandas" },
     { name = "qrules", specifier = ">=0.10.12" },
-    { name = "tensorwaves", extras = ["phsp"] },
+    { name = "tensorwaves", extras = ["phsp"], git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes" },
     { name = "tqdm" },
 ]
 style = [
@@ -289,7 +289,7 @@ style = [
     { name = "pytest" },
     { name = "qrules", specifier = ">=0.10.12" },
     { name = "sphinx-api-relink" },
-    { name = "tensorwaves", extras = ["phsp"] },
+    { name = "tensorwaves", extras = ["phsp"], git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes" },
     { name = "tqdm" },
 ]
 test = [
@@ -306,7 +306,7 @@ types = [
     { name = "pytest" },
     { name = "qrules", specifier = ">=0.10.12" },
     { name = "sphinx-api-relink" },
-    { name = "tensorwaves", extras = ["phsp"] },
+    { name = "tensorwaves", extras = ["phsp"], git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes" },
     { name = "tqdm" },
 ]
 
@@ -4654,8 +4654,8 @@ wheels = [
 
 [[package]]
 name = "tensorwaves"
-version = "0.5.1"
-source = { registry = "https://pypi.org/simple" }
+version = "0.5.1.dev34+gfbf40b587"
+source = { git = "https://github.com/ComPWA/tensorwaves?branch=separate-hessian-passes#fbf40b58778d1bbc622c285f4b38ed8d6b787879" }
 dependencies = [
     { name = "attrs" },
     { name = "iminuit" },
@@ -4665,10 +4665,7 @@ dependencies = [
     { name = "rich" },
     { name = "sympy" },
     { name = "tqdm" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/24/69/27c3179e163466f021b92c890e653cb5b69ad4b5fe3b07b8c32b7b7a8aae/tensorwaves-0.5.1.tar.gz", hash = "sha256:a1fd6ad472513e637bb0ba6a98f489e5683f9bbd11cfaf37102da39564fe225f", size = 447725, upload-time = "2026-12-23T13:41:56.887Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/21/3d/c5cfd9e9028378eb7ffc5bf1101783048a82b0f29877df41e4cc94f1450d/tensorwaves-0.5.1-py3-none-any.whl", hash = "sha256:f2625d3785f9345168a57fe7d64ab48849aa5c36bdccd14aa77dc183fa962bc7", size = 50942, upload-time = "2026-12-23T13:41:55.465Z" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 
 [package.optional-dependencies]
